@@ -27,34 +27,6 @@
 			</a>
 		</li>
 
-		<li class="menu-item {{ request()->is('admin/customers*') ? 'active' : ''}}">
-			<a href="{{route('admin.customers.index')}}" class="menu-link">
-				<i class="menu-icon tf-icons bx bx-group"></i>
-				<div data-i18n="Customers">Customers</div>
-			</a>
-		</li>
-
-		<li class="menu-item {{ request()->is('admin/items*') ? 'active' : ''}}">
-			<a href="{{route('admin.items.index')}}" class="menu-link">
-				<i class="menu-icon tf-icons bx bx-box"></i>
-				<div data-i18n="Items">Items</div>
-			</a>
-		</li>
-
-		<li class="menu-item {{ request()->is('admin/follow-ups*') ? 'active' : ''}}">
-			<a href="{{route('admin.followups.index')}}" class="menu-link">
-				<i class="menu-icon tf-icons bx bx-calendar-check"></i>
-				<div data-i18n="Follow-ups">Follow-ups</div>
-			</a>
-		</li>
-
-		<li class="menu-item {{ request()->is('admin/reports*') ? 'active' : ''}}">
-			<a href="{{route('admin.reports.index')}}" class="menu-link">
-				<i class="menu-icon tf-icons bx bx-bar-chart-alt-2"></i>
-				<div data-i18n="Reports">Reports</div>
-			</a>
-		</li>
-
 		<li class="menu-item {{ request()->is('admin/settings*') ? 'active' : ''}}">
 			<a href="{{route('admin.settings.index')}}" class="menu-link">
 				<i class="menu-icon tf-icons bx bx-cog"></i>
