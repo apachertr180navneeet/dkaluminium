@@ -8,6 +8,8 @@ use App\Models\Quotation;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class QuotationController extends Controller
 {
@@ -43,7 +45,7 @@ class QuotationController extends Controller
     {
         $validated = $this->validateQuotation($request);
 
-        $quotation = DB::transaction(function () use ($validated) {
+        $quotation = DB::transaction(function () use ($request, $validated) {
             [$itemsData, $subtotal] = $this->prepareItems($validated['items']);
             $discount = (float) ($validated['discount_amount'] ?? 0);
             $tax = (float) ($validated['tax_amount'] ?? 0);
@@ -65,7 +67,7 @@ class QuotationController extends Controller
                 'notes' => $validated['notes'] ?? null,
             ]);
 
-            $quotation->items()->createMany($itemsData);
+            $this->persistItemsWithImages($quotation, $itemsData, array_keys($validated['items']), $request);
 
             return $quotation;
         });
@@ -76,7 +78,7 @@ class QuotationController extends Controller
 
     public function show($id)
     {
-        $quotation = Quotation::with('items')->findOrFail($id);
+        $quotation = Quotation::with('items.images')->findOrFail($id);
         $company = CompanySetting::first();
 
         return view('admin.quotation.show', compact('quotation', 'company'));
@@ -84,16 +86,16 @@ class QuotationController extends Controller
 
     public function edit($id)
     {
-        $quotation = Quotation::with('items')->findOrFail($id);
+        $quotation = Quotation::with('items.images')->findOrFail($id);
         return view('admin.quotation.edit', compact('quotation'));
     }
 
     public function update(Request $request, $id)
     {
-        $quotation = Quotation::findOrFail($id);
+        $quotation = Quotation::with('items.images')->findOrFail($id);
         $validated = $this->validateQuotation($request, $quotation->id);
 
-        DB::transaction(function () use ($quotation, $validated) {
+        DB::transaction(function () use ($request, $quotation, $validated) {
             [$itemsData, $subtotal] = $this->prepareItems($validated['items']);
             $discount = (float) ($validated['discount_amount'] ?? 0);
             $tax = (float) ($validated['tax_amount'] ?? 0);
@@ -115,8 +117,22 @@ class QuotationController extends Controller
                 'notes' => $validated['notes'] ?? null,
             ]);
 
+            $keptPaths = [];
+            foreach ($validated['items'] as $row) {
+                foreach (($row['existing_images'] ?? []) as $path) {
+                    $keptPaths[] = $path;
+                }
+            }
+            foreach ($quotation->items as $oldItem) {
+                foreach ($oldItem->images as $oldImage) {
+                    if (!in_array($oldImage->image_path, $keptPaths, true)) {
+                        $this->deletePublicImage($oldImage->image_path);
+                    }
+                }
+            }
+
             $quotation->items()->delete();
-            $quotation->items()->createMany($itemsData);
+            $this->persistItemsWithImages($quotation, $itemsData, array_keys($validated['items']), $request);
         });
 
         return redirect()->route('admin.quotations.show', $quotation->id)
@@ -125,7 +141,12 @@ class QuotationController extends Controller
 
     public function destroy($id)
     {
-        $quotation = Quotation::findOrFail($id);
+        $quotation = Quotation::with('items.images')->findOrFail($id);
+        foreach ($quotation->items as $item) {
+            foreach ($item->images as $image) {
+                $this->deletePublicImage($image->image_path);
+            }
+        }
         $quotation->delete();
 
         return redirect()->route('admin.quotations.index')
@@ -170,7 +191,7 @@ class QuotationController extends Controller
 
     public function pdf($id)
     {
-        $quotation = Quotation::with('items')->findOrFail($id);
+        $quotation = Quotation::with('items.images')->findOrFail($id);
         $company = CompanySetting::first();
 
         $pdf = Pdf::loadView('admin.quotation.pdf', compact('quotation', 'company'));
@@ -194,12 +215,77 @@ class QuotationController extends Controller
             'status' => ['nullable', 'in:draft,sent,approved,rejected,expired'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.item_name' => ['required', 'string', 'max:255'],
+            'items.*.item_name' => ['nullable', 'string', 'max:255'],
+            'items.*.series' => ['nullable', 'string', 'max:255'],
+            'items.*.location' => ['nullable', 'string', 'max:255'],
+            'items.*.design_name' => ['required', 'string', 'max:255'],
+            'items.*.width' => ['nullable', 'string', 'max:50'],
+            'items.*.height' => ['nullable', 'string', 'max:50'],
+            'items.*.glazing' => ['nullable', 'string', 'max:255'],
+            'items.*.profile_color' => ['nullable', 'string', 'max:255'],
+            'items.*.mesh_type' => ['nullable', 'string', 'max:255'],
+            'items.*.track' => ['nullable', 'string', 'max:255'],
+            'items.*.track_ri' => ['nullable', 'string', 'max:255'],
+            'items.*.sliding_sash' => ['nullable', 'string', 'max:255'],
+            'items.*.sliding_sash_ri' => ['nullable', 'string', 'max:255'],
+            'items.*.flyscreen_sash' => ['nullable', 'string', 'max:255'],
+            'items.*.ai_rail' => ['nullable', 'string', 'max:255'],
+            'items.*.accessories_type' => ['nullable', 'string', 'max:255'],
+            'items.*.handle_type' => ['nullable', 'string', 'max:255'],
+            'items.*.handle_color' => ['nullable', 'string', 'max:255'],
+            'items.*.roller' => ['nullable', 'string', 'max:255'],
+            'items.*.outer' => ['nullable', 'string', 'max:255'],
+            'items.*.outer_ai' => ['nullable', 'string', 'max:255'],
             'items.*.description' => ['nullable', 'string', 'max:500'],
             'items.*.quantity' => ['required', 'numeric', 'min:0.01'],
             'items.*.unit' => ['nullable', 'string', 'max:50'],
             'items.*.rate' => ['required', 'numeric', 'min:0'],
+            'items.*.images' => ['nullable', 'array'],
+            'items.*.images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'items.*.existing_images' => ['nullable', 'array'],
+            'items.*.existing_images.*' => ['string', 'max:500'],
         ]);
+    }
+
+    private function persistItemsWithImages(Quotation $quotation, array $itemsData, array $itemKeys, Request $request): void
+    {
+        $uploadDir = public_path('uploads/quotations');
+        if (!File::isDirectory($uploadDir)) {
+            File::makeDirectory($uploadDir, 0755, true);
+        }
+
+        $rawItems = $request->input('items', []);
+
+        foreach ($itemsData as $pos => $itemPayload) {
+            $key = $itemKeys[$pos] ?? $pos;
+            $createdItem = $quotation->items()->create($itemPayload);
+
+            $existingImages = $rawItems[$key]['existing_images'] ?? [];
+            foreach ($existingImages as $path) {
+                if (is_string($path) && $path !== '') {
+                    $createdItem->images()->create(['image_path' => $path]);
+                }
+            }
+
+            $uploadedFiles = $request->file("items.{$key}.images", []);
+            foreach ($uploadedFiles as $file) {
+                if ($file && $file->isValid()) {
+                    $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
+                    $file->move($uploadDir, $filename);
+                    $createdItem->images()->create([
+                        'image_path' => 'uploads/quotations/' . $filename,
+                    ]);
+                }
+            }
+        }
+    }
+
+    private function deletePublicImage(string $relativePath): void
+    {
+        $fullPath = public_path($relativePath);
+        if (File::exists($fullPath)) {
+            File::delete($fullPath);
+        }
     }
 
     private function prepareItems(array $rawItems): array
@@ -214,7 +300,27 @@ class QuotationController extends Controller
             $subtotal += $amount;
 
             $items[] = [
-                'item_name' => $row['item_name'],
+                'item_name' => $row['item_name'] ?? $row['design_name'],
+                'series' => $row['series'] ?? null,
+                'location' => $row['location'] ?? null,
+                'design_name' => $row['design_name'],
+                'width' => $row['width'] ?? null,
+                'height' => $row['height'] ?? null,
+                'glazing' => $row['glazing'] ?? null,
+                'profile_color' => $row['profile_color'] ?? null,
+                'mesh_type' => $row['mesh_type'] ?? null,
+                'track' => $row['track'] ?? null,
+                'track_ri' => $row['track_ri'] ?? null,
+                'sliding_sash' => $row['sliding_sash'] ?? null,
+                'sliding_sash_ri' => $row['sliding_sash_ri'] ?? null,
+                'flyscreen_sash' => $row['flyscreen_sash'] ?? null,
+                'ai_rail' => $row['ai_rail'] ?? null,
+                'accessories_type' => $row['accessories_type'] ?? null,
+                'handle_type' => $row['handle_type'] ?? null,
+                'handle_color' => $row['handle_color'] ?? null,
+                'roller' => $row['roller'] ?? null,
+                'outer' => $row['outer'] ?? null,
+                'outer_ai' => $row['outer_ai'] ?? null,
                 'description' => $row['description'] ?? null,
                 'quantity' => $qty,
                 'unit' => $row['unit'] ?: 'Sq.Ft',

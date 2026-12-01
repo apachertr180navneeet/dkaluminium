@@ -12,6 +12,26 @@ class QuotationItem extends Model
     protected $fillable = [
         'quotation_id',
         'item_name',
+        'series',
+        'location',
+        'design_name',
+        'width',
+        'height',
+        'glazing',
+        'profile_color',
+        'mesh_type',
+        'track',
+        'track_ri',
+        'sliding_sash',
+        'sliding_sash_ri',
+        'flyscreen_sash',
+        'ai_rail',
+        'accessories_type',
+        'handle_type',
+        'handle_color',
+        'roller',
+        'outer',
+        'outer_ai',
         'description',
         'quantity',
         'unit',
@@ -28,5 +48,10 @@ class QuotationItem extends Model
     public function quotation()
     {
         return $this->belongsTo(Quotation::class);
+    }
+
+    public function images()
+    {
+        return $this->hasMany(QuotationItemImage::class);
     }
 }
