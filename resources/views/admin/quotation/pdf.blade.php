@@ -5,29 +5,50 @@
     <title>{{ $quotation->quotation_number }}</title>
     <style>
         @page {
-            margin: 18mm 12mm 22mm 12mm;
+            margin: 10mm 10mm 14mm 10mm;
         }
         body {
             font-family: DejaVu Sans, sans-serif;
-            font-size: 10px;
-            color: #111827;
-            line-height: 1.45;
+            font-size: 9.5px;
+            color: #1e293b;
+            line-height: 1.4;
             margin: 0;
             padding: 0;
         }
-        .page-break {
-            page-break-after: always;
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .fw-bold { font-weight: bold; }
+        .muted { color: #64748b; }
+
+        /* Centered Company Logo Watermark on Every Page */
+        .pdf-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 320px;
+            height: 320px;
+            margin-left: -160px;
+            margin-top: -160px;
+            opacity: 0.06;
+            z-index: -1000;
+            text-align: center;
         }
+        .pdf-watermark img {
+            max-width: 300px;
+            max-height: 300px;
+        }
+
+        /* Fixed Footer */
         .fixed-footer {
             position: fixed;
-            bottom: -14mm;
+            bottom: -10mm;
             left: 0;
             right: 0;
-            height: 12mm;
-            font-size: 9px;
-            color: #111827;
-            border-top: 1px solid #e5e7eb;
-            padding-top: 4px;
+            height: 8mm;
+            font-size: 8px;
+            color: #64748b;
+            border-top: 1px solid #cbd5e1;
+            padding-top: 3px;
         }
         .fixed-footer table {
             width: 100%;
@@ -38,175 +59,244 @@
             padding: 0;
             vertical-align: middle;
         }
-        .text-right { text-align: right; }
-        .text-center { text-align: center; }
-        .fw-bold { font-weight: bold; }
 
-        /* Cover Page */
-        .cover-header {
+        /* Executive Banner Header */
+        .hero-banner {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 24px;
+            background-color: #1e1b4b;
+            color: #ffffff;
+            border-bottom: 3px solid #14b8a6;
+            margin-bottom: 10px;
         }
-        .cover-header td {
+        .hero-banner td {
             border: none;
-            vertical-align: top;
-            padding: 0;
+            padding: 10px 14px;
+            vertical-align: middle;
         }
-        .company-title {
-            font-size: 13px;
+        .hero-company {
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 2px;
+        }
+        .hero-slogan {
+            font-size: 8.5px;
+            color: #5eead4;
             font-weight: bold;
             margin-bottom: 3px;
         }
-        .cover-logo {
-            max-width: 110px;
-            max-height: 75px;
+        .hero-contact {
+            font-size: 8.5px;
+            color: #cbd5e1;
+            line-height: 1.38;
         }
-        .section-heading {
-            font-size: 11px;
+        .hero-logo-box {
+            display: inline-block;
+            background: #ffffff;
+            padding: 4px;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+        }
+        .hero-logo-box img {
+            max-width: 64px;
+            max-height: 50px;
+            display: block;
+        }
+        .quote-pill {
+            display: inline-block;
+            background-color: #7c3aed;
+            color: #ffffff;
+            font-size: 9px;
             font-weight: bold;
-            margin-top: 14px;
-            margin-bottom: 6px;
+            letter-spacing: 0.8px;
+            padding: 3px 10px;
+            border-radius: 4px;
+            margin-top: 5px;
         }
 
-        /* Quote Meta Bar (Gray Header Style) */
-        .meta-table {
+        /* Client & Quote Cards */
+        .cards-table {
             width: 100%;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 8px 0;
+            margin: 0 -8px 10px -8px;
+        }
+        .info-card {
+            width: 50%;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            border-radius: 5px;
+            padding: 7px 10px;
+            vertical-align: top;
+        }
+        .info-card-label {
+            font-size: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #7c3aed;
+            margin-bottom: 3px;
+        }
+
+        .intro-line {
+            background-color: #f5f3ff;
+            border-left: 3px solid #7c3aed;
+            padding: 6px 10px;
             margin-bottom: 10px;
-        }
-        .meta-table th {
-            background-color: #7c7c7c;
-            color: #ffffff;
-            font-weight: bold;
-            text-align: left;
-            padding: 5px 8px;
-            border: 1px solid #9ca3af;
-            font-size: 10px;
-        }
-        .meta-table td {
-            padding: 6px 8px;
-            border: 1px solid #9ca3af;
-            vertical-align: top;
-            font-size: 10px;
+            font-size: 9px;
+            color: #1e1b4b;
         }
 
-        /* Sales Line Table */
-        .sales-table {
+        /* Items Table */
+        .items-table {
             width: 100%;
             border-collapse: collapse;
         }
-        .sales-table thead th {
-            background-color: #7c7c7c;
+        .items-table thead th {
+            background-color: #1e1b4b;
             color: #ffffff;
             font-weight: bold;
+            font-size: 8.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
             padding: 6px 6px;
-            border: 1px solid #9ca3af;
-            font-size: 10px;
+            border: 1px solid #1e1b4b;
+            text-align: left;
         }
-        .sales-table tbody td {
-            border: 1px solid #9ca3af;
-            padding: 7px 6px;
+        .items-table tbody td {
+            border: 1px solid #e2e8f0;
+            padding: 6px 6px;
             vertical-align: top;
-            font-size: 9.5px;
+            font-size: 9px;
+            background-color: rgba(255, 255, 255, 0.86);
         }
-        .sales-table tr {
+        .items-table tbody tr:nth-child(even) td {
+            background-color: rgba(248, 250, 252, 0.9);
+        }
+        .items-table tbody tr {
             page-break-inside: avoid;
         }
-
-        .item-visual-header {
-            text-align: center;
-            margin-bottom: 8px;
+        .item-title {
+            font-weight: bold;
             font-size: 9.5px;
+            color: #0f172a;
+            margin-bottom: 2px;
         }
-        .item-images-box {
-            text-align: center;
-            margin: 8px 0;
+        .dim-badge {
+            display: inline-block;
+            background-color: #ede9fe;
+            color: #5b21b6;
+            font-size: 8px;
+            font-weight: bold;
+            padding: 1.5px 5px;
+            border-radius: 3px;
+            margin-top: 2px;
         }
-        .item-images-box img {
-            max-width: 135px;
-            max-height: 115px;
+        .rounded-badge {
+            display: inline-block;
+            background-color: #ccfbf1;
+            color: #0f766e;
+            font-size: 8px;
+            font-weight: bold;
+            padding: 1.5px 5px;
+            border-radius: 3px;
+            margin-top: 2px;
+            margin-left: 3px;
+        }
+        .item-thumb {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
             border: 1px solid #cbd5e1;
-            margin: 2px;
-            object-fit: contain;
-        }
-        .item-visual-footer {
-            text-align: center;
-            margin-top: 8px;
-            font-size: 9px;
-            color: #374151;
+            border-radius: 4px;
+            margin: 1px 3px 1px 0;
         }
 
-        .spec-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        .spec-table td {
-            border: none !important;
-            padding: 1.5px 3px !important;
-            font-size: 9.5px !important;
-            vertical-align: top;
-        }
-        .spec-label {
-            width: 44%;
-            color: #111827;
-        }
-        .spec-val {
-            width: 56%;
-            color: #111827;
-        }
-
-        /* Totals Block */
-        .summary-wrap {
+        /* Totals & Summary */
+        .summary-grid {
             width: 100%;
             border-collapse: collapse;
             margin-top: 10px;
             page-break-inside: avoid;
         }
-        .summary-wrap > tbody > tr > td {
+        .summary-grid > tbody > tr > td {
             border: none;
             vertical-align: top;
             padding: 0;
         }
-        .totals-box {
+        .notes-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid #14b8a6;
+            border-radius: 4px;
+            padding: 7px 10px;
+            margin-right: 10px;
+            font-size: 8.5px;
+        }
+        .totals-table {
             width: 100%;
             border-collapse: collapse;
+            border: 1px solid #cbd5e1;
         }
-        .totals-box td {
-            border: 1px solid #9ca3af;
+        .totals-table td {
             padding: 5px 8px;
-            font-size: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 9px;
+            background-color: rgba(255, 255, 255, 0.92);
         }
-        .totals-box tr.grand td {
+        .totals-table tr.grand td {
+            background-color: #1e1b4b;
+            color: #ffffff;
             font-weight: bold;
             font-size: 10.5px;
-            background-color: #f8fafc;
+            border-bottom: 3px solid #14b8a6;
         }
 
         /* Terms & Signatures */
-        .terms-title {
-            font-size: 11px;
+        .terms-block {
+            margin-top: 14px;
+            page-break-inside: avoid;
+        }
+        .section-heading {
+            font-size: 9.5px;
             font-weight: bold;
-            text-decoration: underline;
-            margin-bottom: 8px;
+            color: #1e1b4b;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 3px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
         }
         .terms-list {
-            margin: 0 0 14px 16px;
+            margin: 4px 0 10px 16px;
             padding: 0;
-            font-size: 9.5px;
+            font-size: 8.5px;
+            color: #334155;
         }
         .terms-list li {
-            margin-bottom: 4px;
+            margin-bottom: 3px;
         }
-        .signature-table {
+        .sig-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 40px;
+            margin-top: 24px;
+            page-break-inside: avoid;
         }
-        .signature-table td {
+        .sig-table td {
             border: none;
-            font-size: 10px;
+            width: 50%;
+            vertical-align: bottom;
+            padding: 0;
+        }
+        .sig-line {
+            display: inline-block;
+            width: 165px;
+            border-top: 1px solid #475569;
+            padding-top: 4px;
             font-weight: bold;
+            font-size: 9px;
+            color: #0f172a;
         }
     </style>
 </head>
@@ -223,245 +313,210 @@
             $company->zip_code ?? null,
             $company->country ?? null,
         ])->filter()->implode(', ');
+        $totalAreaSqFt = $quotation->items->sum(fn ($i) => (float) $i->quantity);
     @endphp
+
+    <!-- Watermark on Every Page -->
+    @if(file_exists($logoPath))
+        <div class="pdf-watermark">
+            <img src="{{ $logoPath }}" alt="">
+        </div>
+    @endif
 
     <!-- Fixed Footer on Every Page -->
     <div class="fixed-footer">
         <table>
             <tr>
-                <td style="width: 30%;">
+                <td style="width: 38%;">
                     @if(file_exists($logoPath))
-                        <img src="{{ $logoPath }}" alt="Logo" style="height: 22px; vertical-align: middle;">
+                        <img src="{{ $logoPath }}" alt="Logo" style="height: 14px; vertical-align: middle; margin-right: 4px;">
                     @endif
-                    <span class="fw-bold" style="margin-left: 4px;">{{ $companyName }}</span>
+                    <span class="fw-bold" style="color: #0f172a;">{{ $companyName }}</span>
                 </td>
-                <td class="text-center" style="width: 40%;">
+                <td class="text-center" style="width: 32%;">
                     Quote # {{ $quotation->quotation_number }}
                 </td>
-                <td class="text-right fw-bold" style="width: 30%;">
-                    {{ $quotation->quotation_date?->format('d-m-Y') }}
+                <td class="text-right" style="width: 30%;">
+                    {{ $quotation->quotation_date?->format('d M Y') }}
                 </td>
             </tr>
         </table>
     </div>
 
-    <!-- PAGE 1: COVER LETTER -->
-    <table class="cover-header">
+    <!-- Header Banner -->
+    <table class="hero-banner">
         <tr>
             <td style="width: 68%;">
-                <div class="company-title">{{ $companyName }}</div>
-                @if($addressLine)<div>{{ $addressLine }}</div>@endif
-                @if(!empty($company->phone))<div>Contact No. : {{ $company->phone }}</div>@endif
-                @if(!empty($company->email))<div>Email : {{ $company->email }}</div>@endif
-                @if(!empty($company->gst_number))<div>GSTIN : {{ $company->gst_number }}</div>@endif
+                <div class="hero-company">{{ $companyName }}</div>
+                @if(!empty($company->slogan))
+                    <div class="hero-slogan">{{ $company->slogan }}</div>
+                @endif
+                <div class="hero-contact">
+                    @if($addressLine)<div>{{ $addressLine }}</div>@endif
+                    @if(!empty($company->phone))<span>Phone: {{ $company->phone }}</span>@endif
+                    @if(!empty($company->email))<span style="margin-left: 10px;">Email: {{ $company->email }}</span>@endif
+                    @if(!empty($company->gst_number))<div>GSTIN: {{ $company->gst_number }}</div>@endif
+                </div>
             </td>
             <td class="text-right" style="width: 32%;">
                 @if(file_exists($logoPath))
-                    <img src="{{ $logoPath }}" alt="{{ $companyName }}" class="cover-logo">
+                    <span class="hero-logo-box">
+                        <img src="{{ $logoPath }}" alt="{{ $companyName }}">
+                    </span><br>
                 @endif
+                <span class="quote-pill">QUOTATION</span>
             </td>
         </tr>
     </table>
 
-    <p class="fw-bold">Subject: Quotation for supply and installation of Aluminium &amp; uPVC Windows &amp; Doors for your ongoing Project.</p>
-
-    <p>Dear {{ $quotation->customer_name }},</p>
-    <p>
-        In continuation of our ongoing discussions and the requirements provided by you, we are pleased to offer for the supply and installation of architectural windows and doors for your ongoing project.
-    </p>
-    <p>Our detailed costing is enclosed.</p>
-
-    <div class="section-heading">About {{ $companyName }} :</div>
-    <p>
-        We are committed to delivering precision-engineered aluminium and uPVC window and door systems designed for durability, acoustic insulation, thermal comfort, and modern architectural aesthetics.
-    </p>
-    <p>
-        Every profile, hardware component, and glazing specification is carefully selected and fabricated to enhance your building facade while providing long-lasting protection from noise, heat, rain, and dust.
-    </p>
-
-    <div class="section-heading">Proposal Scope :</div>
-    <p>Our offer comprises the following enclosed for your kind perusal:</p>
-    <p style="margin-left: 12px;">
-        a. Window &amp; Door design, specification, and value<br>
-        b. Terms and Conditions
-    </p>
-    <p>We now look forward to being of service to you.</p>
-
-    <p style="margin-top: 24px;" class="fw-bold">For {{ $companyName }},</p>
-    <p style="margin-top: 32px;">Authorized Signatory</p>
-
-    <div class="page-break"></div>
-
-    <!-- PAGE 2+: QUOTATION DETAILS & SALES LINE TABLE -->
-    <table class="meta-table">
-        <thead>
-            <tr>
-                <th style="width: 50%;">To</th>
-                <th style="width: 50%;">Deliver To</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>
-                    <strong>{{ $quotation->customer_name }}</strong><br>
-                    @if($quotation->customer_phone)Phone: {{ $quotation->customer_phone }}<br>@endif
-                    @if($quotation->customer_email)Email: {{ $quotation->customer_email }}@endif
-                </td>
-                <td>
-                    <strong>{{ $quotation->customer_name }}</strong><br>
-                    @if($quotation->customer_address){{ $quotation->customer_address }}@endif
-                </td>
-            </tr>
-        </tbody>
+    <!-- Client & Quote Info Cards -->
+    <table class="cards-table">
+        <tr>
+            <td class="info-card">
+                <div class="info-card-label">Bill To / Client</div>
+                <div class="fw-bold" style="font-size: 10.5px; color: #0f172a;">{{ $quotation->customer_name }}</div>
+                @if($quotation->customer_phone)<div>Phone: {{ $quotation->customer_phone }}</div>@endif
+                @if($quotation->customer_email)<div>Email: {{ $quotation->customer_email }}</div>@endif
+                @if($quotation->customer_address)<div class="muted" style="margin-top: 2px;">{{ $quotation->customer_address }}</div>@endif
+            </td>
+            <td class="info-card">
+                <div class="info-card-label">Quotation Details</div>
+                <div><strong>Quote No.:</strong> {{ $quotation->quotation_number }}</div>
+                <div><strong>Quote Date:</strong> {{ $quotation->quotation_date?->format('d M Y') }}</div>
+                @if($quotation->valid_until)<div><strong>Valid Until:</strong> {{ $quotation->valid_until->format('d M Y') }}</div>@endif
+                <div><strong>Total Items:</strong> {{ $quotation->items->count() }} Nos ({{ number_format($totalAreaSqFt, 2) }} Sq.Ft)</div>
+            </td>
+        </tr>
     </table>
 
-    <table class="meta-table">
-        <thead>
-            <tr>
-                <th style="width: 28%;">Quote No.</th>
-                <th style="width: 24%;">Quote Date</th>
-                <th style="width: 48%;">Responsible</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>{{ $quotation->quotation_number }}</td>
-                <td>{{ $quotation->quotation_date?->format('d-m-Y') }}</td>
-                <td>{{ $companyName }}</td>
-            </tr>
-        </tbody>
-    </table>
+    <div class="intro-line">
+        <strong>Subject:</strong> Quotation for supply and installation of architectural Aluminium &amp; uPVC Windows &amp; Doors for your project.
+    </div>
 
-    <table class="sales-table">
+    <!-- Items Table -->
+    <table class="items-table">
         <thead>
             <tr>
-                <th style="width: 33%;" class="text-center">Sales Line</th>
-                <th style="width: 43%;" class="text-center">Details</th>
-                <th style="width: 6%;" class="text-center">Qty</th>
-                <th style="width: 9%;" class="text-right">Rate<br>(INR)</th>
-                <th style="width: 9%;" class="text-right">Amount<br>(INR)</th>
+                <th style="width: 5%;" class="text-center">#</th>
+                <th style="width: 23%;">Product Preview</th>
+                <th style="width: 40%;">Item &amp; Dimensions</th>
+                <th style="width: 10%;" class="text-right">Area / Qty</th>
+                <th style="width: 10%;" class="text-right">Rate (INR)</th>
+                <th style="width: 12%;" class="text-right">Amount (INR)</th>
             </tr>
         </thead>
         <tbody>
             @foreach($quotation->items as $idx => $item)
                 <tr>
-                    <!-- Sales Line (Visual + Images) -->
+                    <td class="text-center fw-bold">{{ $idx + 1 }}</td>
                     <td>
-                        <div class="item-visual-header">
-                            <strong>{{ $idx + 1 }}. - {{ $idx + 1 }}</strong><br>
-                            @if($item->width || $item->height)
-                                Size : W = {{ rtrim(rtrim(number_format((float) ($item->width ?? 0), 2), '0'), '.') }} mm; H = {{ rtrim(rtrim(number_format((float) ($item->height ?? 0), 2), '0'), '.') }} mm<br>
-                            @endif
-                            {{ $item->item_name }}
-                        </div>
-
                         @if($item->images->isNotEmpty())
-                            <div class="item-images-box">
-                                @foreach($item->images as $img)
-                                    @if(file_exists(public_path($img->image_path)))
-                                        <img src="{{ public_path($img->image_path) }}" alt="Product Image">
-                                    @endif
-                                @endforeach
-                            </div>
+                            @foreach($item->images as $img)
+                                @if(file_exists(public_path($img->image_path)))
+                                    <img src="{{ public_path($img->image_path) }}" class="item-thumb" alt="Product Image">
+                                @endif
+                            @endforeach
+                        @else
+                            <span class="muted" style="font-size: 8px;">No image</span>
                         @endif
-
-                        <div class="item-visual-footer">
-                            Unit : {{ $item->unit }}
-                        </div>
                     </td>
-
-                    <!-- Details -->
                     <td>
-                        <div class="fw-bold" style="margin-bottom: 4px;">{{ $item->item_name }}</div>
+                        <div class="item-title">{{ $item->item_name }}</div>
                         @if($item->width || $item->height)
-                            <div style="margin-bottom: 3px;">
-                                <strong>Size (W × H) :</strong> {{ rtrim(rtrim(number_format((float) ($item->width ?? 0), 2), '0'), '.') }} mm × {{ rtrim(rtrim(number_format((float) ($item->height ?? 0), 2), '0'), '.') }} mm
+                            <div>
+                                <span class="dim-badge">
+                                    {{ rtrim(rtrim(number_format((float) ($item->width ?? 0), 2), '0'), '.') }} mm × {{ rtrim(rtrim(number_format((float) ($item->height ?? 0), 2), '0'), '.') }} mm
+                                </span>
                                 @if($item->rounded_width && $item->rounded_height)
-                                    (Rounded: {{ (int) $item->rounded_width }}" × {{ (int) $item->rounded_height }}")
+                                    <span class="rounded-badge">
+                                        {{ (int) $item->rounded_width }}" × {{ (int) $item->rounded_height }}"
+                                    </span>
                                 @endif
                             </div>
                         @endif
                         @if($item->description)
-                            <div style="color: #374151;">{{ $item->description }}</div>
+                            <div class="muted" style="margin-top: 2px;">{{ $item->description }}</div>
                         @endif
                     </td>
-
-                    <td class="text-center">{{ rtrim(rtrim(number_format((float) $item->quantity, 2), '0'), '.') }}</td>
+                    <td class="text-right">
+                        <strong>{{ number_format((float) $item->quantity, 2) }}</strong><br>
+                        <span class="muted" style="font-size: 8px;">{{ $item->unit }}</span>
+                    </td>
                     <td class="text-right">{{ number_format((float) $item->rate, 2) }}</td>
-                    <td class="text-right">{{ number_format((float) $item->amount, 2) }}</td>
+                    <td class="text-right fw-bold" style="color: #0f172a;">{{ number_format((float) $item->amount, 2) }}</td>
                 </tr>
             @endforeach
         </tbody>
     </table>
 
-    <!-- Summary Totals -->
-    <table class="summary-wrap">
+    <!-- Summary & Totals -->
+    <table class="summary-grid">
         <tr>
-            <td style="width: 48%; padding-right: 12px;">
-                <div class="fw-bold" style="margin-bottom: 4px;">Total Items : {{ $quotation->items->count() }} Nos</div>
-                @if($quotation->valid_until)
-                    <div>Valid Until : {{ $quotation->valid_until->format('d-m-Y') }}</div>
-                @endif
+            <td style="width: 54%;">
+                <div class="notes-box">
+                    <div class="fw-bold" style="color: #1e1b4b; margin-bottom: 3px;">Summary Overview</div>
+                    <div><strong>Total Items:</strong> {{ $quotation->items->count() }} Nos &nbsp;|&nbsp; <strong>Total Area:</strong> {{ number_format($totalAreaSqFt, 2) }} Sq.Ft</div>
+                    @if($quotation->notes)
+                        <div style="margin-top: 4px; padding-top: 4px; border-top: 1px solid #e2e8f0;">
+                            <strong>Notes:</strong> {{ $quotation->notes }}
+                        </div>
+                    @endif
+                </div>
             </td>
-            <td style="width: 52%;">
-                <table class="totals-box">
+            <td style="width: 46%;">
+                <table class="totals-table">
                     <tr>
-                        <td class="fw-bold" style="width: 52%;">Sub Total</td>
-                        <td class="text-right fw-bold" style="width: 36%;">{{ number_format((float) $quotation->subtotal, 2) }}</td>
-                        <td style="width: 12%;">Rs.</td>
+                        <td class="muted fw-bold">Subtotal</td>
+                        <td class="text-right fw-bold">₹ {{ number_format((float) $quotation->subtotal, 2) }}</td>
                     </tr>
                     @if((float) $quotation->discount_amount > 0)
                         <tr>
-                            <td class="fw-bold">Discount</td>
-                            <td class="text-right">- {{ number_format((float) $quotation->discount_amount, 2) }}</td>
-                            <td>Rs.</td>
+                            <td class="muted fw-bold">Discount</td>
+                            <td class="text-right" style="color: #0f766e; font-weight: bold;">- ₹ {{ number_format((float) $quotation->discount_amount, 2) }}</td>
                         </tr>
                     @endif
                     <tr>
-                        <td class="fw-bold">Tax / GST</td>
-                        <td class="text-right">{{ number_format((float) $quotation->tax_amount, 2) }}</td>
-                        <td>Rs.</td>
+                        <td class="muted fw-bold">Tax / GST</td>
+                        <td class="text-right">+ ₹ {{ number_format((float) $quotation->tax_amount, 2) }}</td>
                     </tr>
                     <tr class="grand">
                         <td>Grand Total</td>
-                        <td class="text-right">{{ number_format((float) $quotation->total_amount, 2) }}</td>
-                        <td>Rs.</td>
+                        <td class="text-right">₹ {{ number_format((float) $quotation->total_amount, 2) }}</td>
                     </tr>
                 </table>
             </td>
         </tr>
     </table>
 
-    <div class="page-break"></div>
+    <!-- Terms & Signatures (flows naturally without forced blank pages) -->
+    <div class="terms-block">
+        <div class="section-heading">Terms &amp; Conditions</div>
 
-    <!-- TERMS & CONDITIONS PAGE -->
-    <div class="terms-title">Terms and Conditions:-</div>
-    @if(!empty($quotation->notes))
-        <p style="margin-bottom: 10px;"><strong>Project Notes:</strong> {{ $quotation->notes }}</p>
-    @endif
+        @if(!empty($company->terms_conditions))
+            <div style="white-space: pre-line; font-size: 8.5px; color: #334155;">{{ $company->terms_conditions }}</div>
+        @else
+            <ol class="terms-list">
+                <li><strong>Payment Terms:</strong> 50% advance along with the confirmed order and 50% prior to dispatch/delivery.</li>
+                <li><strong>Validity:</strong> This quotation is valid for 30 days from the quotation date.</li>
+                <li><strong>Measurement Basis:</strong> Area calculations use 6-inch round-up on each converted dimension (Width &amp; Height in mm ÷ 25.4).</li>
+                <li><strong>Site Readiness:</strong> Plastering, flooring, sill levelling, and first coat of paint should be completed before installation.</li>
+                <li><strong>Unloading &amp; Storage:</strong> Safe unloading and on-site storage of materials shall be arranged by the client.</li>
+            </ol>
+        @endif
 
-    @if(!empty($company->terms_conditions))
-        <div style="white-space: pre-line; font-size: 9.5px;">{{ $company->terms_conditions }}</div>
-    @else
-        <ol class="terms-list">
-            <li><strong>Payment terms:</strong> 50% advance along with the order, 50% before delivery.</li>
-            <li>Validation of quote is 30 days from the quotation date.</li>
-            <li>The prices are based on the sizes provided by the customer. Any site variation beyond +/- 30mm will be charged on a pro-rata basis.</li>
-            <li>Material unloading &amp; safe site storage will be in the client's scope.</li>
-            <li>Installation should happen after plastering, flooring, and first coat of paint are completed.</li>
-            <li>All disputes shall be subject to local jurisdiction only.</li>
-        </ol>
-    @endif
-
-    <p style="margin-top: 16px;">
-        I hereby accept the estimate as per above mentioned price and specifications. I have read and understood the terms &amp; conditions and agree to them.
-    </p>
-
-    <table class="signature-table">
-        <tr>
-            <td style="width: 50%;">Authorized Signatory</td>
-            <td class="text-right" style="width: 50%;">Signature of Customer.</td>
-        </tr>
-    </table>
+        <table class="sig-table">
+            <tr>
+                <td>
+                    @if(!empty($company->signature) && file_exists(public_path($company->signature)))
+                        <img src="{{ public_path($company->signature) }}" alt="Signature" style="max-height: 40px; margin-bottom: 3px;"><br>
+                    @endif
+                    <div class="sig-line">For {{ $companyName }}<br><span class="muted" style="font-weight: normal;">Authorized Signatory</span></div>
+                </td>
+                <td class="text-right">
+                    <div class="sig-line text-center">Customer Signature<br><span class="muted" style="font-weight: normal;">{{ $quotation->customer_name }}</span></div>
+                </td>
+            </tr>
+        </table>
+    </div>
 </body>
 </html>
