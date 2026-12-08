@@ -1,5 +1,7 @@
 @php
     $isEdit = isset($quotation);
+    $discountPercent = (float) ($companyDiscountPercent ?? \App\Models\CompanySetting::value('discount_amount') ?? 0);
+    $applyDiscount = old('apply_discount', ($isEdit && (float) $quotation->discount_amount > 0) ? '1' : '0');
     $existingItems = old('items', $isEdit ? $quotation->items->toArray() : [
         [
             'item_name' => '',
@@ -295,8 +297,23 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label small fw-semibold text-muted text-uppercase mb-1">Discount (₹)</label>
-                    <input type="number" step="0.01" min="0" name="discount_amount" id="discount-input" class="form-control" value="{{ old('discount_amount', $isEdit ? $quotation->discount_amount : 0) }}">
+                    <label class="form-label small fw-semibold text-muted text-uppercase mb-1 d-block">
+                        Discount ({{ rtrim(rtrim(number_format($discountPercent, 2), '0'), '.') }}% from Settings)
+                    </label>
+                    <div class="d-flex gap-3 align-items-center mb-1">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input apply-discount-radio" type="radio" name="apply_discount" id="discount-no" value="0" @checked($applyDiscount !== '1')>
+                            <label class="form-check-label" for="discount-no">No</label>
+                        </div>
+                        <div class="form-check mb-0">
+                            <input class="form-check-input apply-discount-radio" type="radio" name="apply_discount" id="discount-yes" value="1" @checked($applyDiscount === '1')>
+                            <label class="form-check-label" for="discount-yes">Yes ({{ rtrim(rtrim(number_format($discountPercent, 2), '0'), '.') }}%)</label>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>Discount Amount</span>
+                        <span class="fw-semibold text-success" id="summary-discount">- ₹0.00</span>
+                    </div>
                 </div>
 
                 <div class="mb-3">
@@ -333,7 +350,8 @@
 document.addEventListener('DOMContentLoaded', function () {
     const container = document.getElementById('quotation-items-container');
     const addBtn = document.getElementById('add-item-row');
-    const discountInput = document.getElementById('discount-input');
+    const discountRadios = document.querySelectorAll('.apply-discount-radio');
+    const discountPercent = {{ $discountPercent }};
     const taxInput = document.getElementById('tax-input');
     let nextIndex = container.querySelectorAll('.item-row').length;
 
@@ -393,11 +411,15 @@ document.addEventListener('DOMContentLoaded', function () {
             row.querySelector('.item-amount-text').textContent = formatInr(amount);
             subtotal += amount;
         });
-        const discount = parseFloat(discountInput.value) || 0;
+        const applyDiscount = document.querySelector('.apply-discount-radio:checked')?.value === '1';
+        const discount = applyDiscount && discountPercent > 0
+            ? Math.round(((subtotal * discountPercent) / 100) * 100) / 100
+            : 0;
         const tax = parseFloat(taxInput.value) || 0;
         const total = Math.max(0, subtotal - discount + tax);
 
         document.getElementById('summary-subtotal').textContent = formatInr(subtotal);
+        document.getElementById('summary-discount').textContent = '- ' + formatInr(discount);
         document.getElementById('summary-total').textContent = formatInr(total);
     }
 
@@ -498,7 +520,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         recalc();
     });
-    discountInput.addEventListener('input', recalc);
+    discountRadios.forEach(function (radio) {
+        radio.addEventListener('change', recalc);
+    });
     taxInput.addEventListener('input', recalc);
     recalc();
 });
