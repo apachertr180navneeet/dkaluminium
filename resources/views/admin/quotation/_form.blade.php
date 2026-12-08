@@ -2,53 +2,13 @@
     $isEdit = isset($quotation);
     $existingItems = old('items', $isEdit ? $quotation->items->toArray() : [
         [
-            'series' => '',
-            'location' => '',
-            'design_name' => '',
-            'width' => '',
-            'height' => '',
-            'glazing' => '',
-            'profile_color' => '',
-            'mesh_type' => '',
-            'track' => '',
-            'track_ri' => '',
-            'sliding_sash' => '',
-            'sliding_sash_ri' => '',
-            'flyscreen_sash' => '',
-            'ai_rail' => '',
-            'accessories_type' => '',
-            'handle_type' => '',
-            'handle_color' => '',
-            'roller' => '',
-            'outer' => '',
-            'outer_ai' => '',
+            'item_name' => '',
+            'description' => '',
             'quantity' => 1,
             'unit' => 'Sq.Ft',
             'rate' => 0,
         ],
     ]);
-
-    $detailFields = [
-        ['key' => 'series', 'label' => 'Series', 'placeholder' => 'e.g. 27mm / 40mm'],
-        ['key' => 'location', 'label' => 'Location', 'placeholder' => 'e.g. Living Room'],
-        ['key' => 'design_name', 'label' => 'Design Name *', 'placeholder' => 'e.g. 3-Track Sliding', 'required' => true],
-        ['key' => 'size', 'label' => 'Size (Width * Height)', 'type' => 'size'],
-        ['key' => 'glazing', 'label' => 'Glazing', 'placeholder' => 'e.g. 5mm Clear Toughened'],
-        ['key' => 'profile_color', 'label' => 'Profile Color', 'placeholder' => 'e.g. Anodized Black'],
-        ['key' => 'mesh_type', 'label' => 'Mesh Type', 'placeholder' => 'e.g. SS 304'],
-        ['key' => 'track', 'label' => 'Track', 'placeholder' => 'e.g. 3 Track'],
-        ['key' => 'track_ri', 'label' => 'Track RI', 'placeholder' => 'Track RI'],
-        ['key' => 'sliding_sash', 'label' => 'Sliding Sash', 'placeholder' => 'Sliding Sash'],
-        ['key' => 'sliding_sash_ri', 'label' => 'Sliding Sash RI', 'placeholder' => 'Sliding Sash RI'],
-        ['key' => 'flyscreen_sash', 'label' => 'Flyscreen Sash', 'placeholder' => 'Flyscreen Sash'],
-        ['key' => 'ai_rail', 'label' => 'AI Rail', 'placeholder' => 'AI Rail'],
-        ['key' => 'accessories_type', 'label' => 'Accessories Type', 'placeholder' => 'e.g. Standard'],
-        ['key' => 'handle_type', 'label' => 'Handle Type', 'placeholder' => 'e.g. D-Handle'],
-        ['key' => 'handle_color', 'label' => 'Handle Color', 'placeholder' => 'e.g. Matt Black'],
-        ['key' => 'roller', 'label' => 'Roller', 'placeholder' => 'e.g. Heavy Duty'],
-        ['key' => 'outer', 'label' => 'Outer', 'placeholder' => 'Outer'],
-        ['key' => 'outer_ai', 'label' => 'Outer AI', 'placeholder' => 'Outer AI'],
-    ];
 @endphp
 
 <style>
@@ -228,14 +188,14 @@
             </div>
         </div>
 
-        <!-- Detail Fields / Line Items -->
+        <!-- Line Items -->
         <div class="card qt-card">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 pb-2">
                 <div class="d-flex align-items-center gap-2">
                     <span class="qt-section-icon"><i class="bx bx-list-ul"></i></span>
                     <div>
-                        <h6 class="mb-0 fw-bold">Detail Fields &amp; Line Items</h6>
-                        <small class="text-muted fw-normal">Profile specifications, dimensions, hardware &amp; pricing</small>
+                        <h6 class="mb-0 fw-bold">Line Items</h6>
+                        <small class="text-muted fw-normal">Items, pricing &amp; product images</small>
                     </div>
                 </div>
                 <button type="button" id="add-item-row" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1">
@@ -253,30 +213,14 @@
                         </div>
 
                         <div class="row g-2 mb-3">
-                            @foreach($detailFields as $field)
-                                @if(($field['type'] ?? 'text') === 'size')
-                                    <div class="col-sm-6 col-md-4 col-lg-3">
-                                        <label class="form-label">{{ $field['label'] }}</label>
-                                        <div class="input-group input-group-sm">
-                                            <input type="text" name="items[{{ $idx }}][width]" class="form-control" placeholder="W" value="{{ $item['width'] ?? '' }}">
-                                            <span class="input-group-text bg-white border-0 px-1 fw-bold">*</span>
-                                            <input type="text" name="items[{{ $idx }}][height]" class="form-control" placeholder="H" value="{{ $item['height'] ?? '' }}">
-                                        </div>
-                                    </div>
-                                @else
-                                    <div class="col-sm-6 col-md-4 col-lg-3">
-                                        <label class="form-label">{{ $field['label'] }}</label>
-                                        <input
-                                            type="text"
-                                            name="items[{{ $idx }}][{{ $field['key'] }}]"
-                                            class="form-control"
-                                            placeholder="{{ $field['placeholder'] }}"
-                                            value="{{ $item[$field['key']] ?? '' }}"
-                                            @if(!empty($field['required'])) required @endif
-                                        >
-                                    </div>
-                                @endif
-                            @endforeach
+                            <div class="col-md-6">
+                                <label class="form-label">Item Name *</label>
+                                <input type="text" name="items[{{ $idx }}][item_name]" class="form-control" placeholder="e.g. 3-Track Sliding Window" value="{{ $item['item_name'] ?? '' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Description</label>
+                                <input type="text" name="items[{{ $idx }}][description]" class="form-control" placeholder="Optional details..." value="{{ $item['description'] ?? '' }}">
+                            </div>
                         </div>
 
                         <div class="row g-2 pt-2 border-top align-items-end">
@@ -376,7 +320,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const addBtn = document.getElementById('add-item-row');
     const discountInput = document.getElementById('discount-input');
     const taxInput = document.getElementById('tax-input');
-    const detailFields = @json($detailFields);
     let nextIndex = container.querySelectorAll('.item-row').length;
 
     function formatInr(num) {
@@ -403,30 +346,6 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('summary-total').textContent = formatInr(total);
     }
 
-    function buildFieldsHtml(idx) {
-        return detailFields.map(function (field) {
-            if (field.type === 'size') {
-                return `
-                    <div class="col-sm-6 col-md-4 col-lg-3">
-                        <label class="form-label">${field.label}</label>
-                        <div class="input-group input-group-sm">
-                            <input type="text" name="items[${idx}][width]" class="form-control" placeholder="W">
-                            <span class="input-group-text bg-white border-0 px-1 fw-bold">*</span>
-                            <input type="text" name="items[${idx}][height]" class="form-control" placeholder="H">
-                        </div>
-                    </div>
-                `;
-            }
-            const req = field.required ? 'required' : '';
-            return `
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                    <label class="form-label">${field.label}</label>
-                    <input type="text" name="items[${idx}][${field.key}]" class="form-control" placeholder="${field.placeholder || ''}" ${req}>
-                </div>
-            `;
-        }).join('');
-    }
-
     addBtn.addEventListener('click', function () {
         const box = document.createElement('div');
         box.className = 'qt-item-box item-row';
@@ -437,7 +356,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     <i class="bx bx-trash"></i> Remove
                 </button>
             </div>
-            <div class="row g-2 mb-3">${buildFieldsHtml(nextIndex)}</div>
+            <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Item Name *</label>
+                    <input type="text" name="items[${nextIndex}][item_name]" class="form-control" placeholder="e.g. 3-Track Sliding Window" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Description</label>
+                    <input type="text" name="items[${nextIndex}][description]" class="form-control" placeholder="Optional details...">
+                </div>
+            </div>
             <div class="row g-2 pt-2 border-top align-items-end">
                 <div class="col-6 col-sm-3">
                     <label class="form-label">Quantity *</label>

@@ -344,38 +344,12 @@
         </thead>
         <tbody>
             @foreach($quotation->items as $idx => $item)
-                @php
-                    $specs = [
-                        'Series' => $item->series,
-                        'Location' => $item->location,
-                        'Design Name' => $item->design_name ?? $item->item_name,
-                        'Size (width x height)' => ($item->width || $item->height) ? trim(($item->width ?? '') . ' x ' . ($item->height ?? ''), ' x') : null,
-                        'Glazing' => $item->glazing,
-                        'Profile Color' => $item->profile_color,
-                        'MeshType' => $item->mesh_type,
-                        'Track' => $item->track,
-                        'Track RI' => $item->track_ri,
-                        'Sliding Sash' => $item->sliding_sash,
-                        'Sliding Sash RI' => $item->sliding_sash_ri,
-                        'Flyscreen Sash' => $item->flyscreen_sash,
-                        'AI Rail' => $item->ai_rail,
-                        'Accessories Type' => $item->accessories_type,
-                        'Handle Type' => $item->handle_type,
-                        'Handle Color' => $item->handle_color,
-                        'Roller' => $item->roller,
-                        'Outer' => $item->outer,
-                        'Outer AI' => $item->outer_ai,
-                    ];
-                @endphp
                 <tr>
-                    <!-- Sales Line (Visual + Size + Images) -->
+                    <!-- Sales Line (Visual + Images) -->
                     <td>
                         <div class="item-visual-header">
                             <strong>{{ $idx + 1 }}. - {{ $idx + 1 }}</strong><br>
-                            @if($item->width || $item->height)
-                                Size : W = {{ $item->width ?? '-' }}; H = {{ $item->height ?? '-' }}<br>
-                            @endif
-                            {{ $item->design_name ?? $item->item_name }}
+                            {{ $item->item_name }}
                         </div>
 
                         @if($item->images->isNotEmpty())
@@ -389,23 +363,16 @@
                         @endif
 
                         <div class="item-visual-footer">
-                            View From Inside<br>
                             Unit : {{ $item->unit }}
                         </div>
                     </td>
 
-                    <!-- Details (19 Spec Fields) -->
+                    <!-- Details -->
                     <td>
-                        <table class="spec-table">
-                            @foreach($specs as $label => $value)
-                                @if(!is_null($value) && $value !== '')
-                                    <tr>
-                                        <td class="spec-label">{{ $label }} :</td>
-                                        <td class="spec-val">{{ $value }}</td>
-                                    </tr>
-                                @endif
-                            @endforeach
-                        </table>
+                        <div class="fw-bold" style="margin-bottom: 4px;">{{ $item->item_name }}</div>
+                        @if($item->description)
+                            <div style="color: #374151;">{{ $item->description }}</div>
+                        @endif
                     </td>
 
                     <td class="text-center">{{ rtrim(rtrim(number_format((float) $item->quantity, 2), '0'), '.') }}</td>

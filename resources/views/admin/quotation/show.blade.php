@@ -44,34 +44,15 @@
                             <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 pb-2 border-bottom">
                                 <div>
                                     <span class="badge bg-label-primary me-2">#{{ $i + 1 }}</span>
-                                    <strong class="fs-6">{{ $item->design_name ?? $item->item_name }}</strong>
-                                    @if($item->series)<span class="text-muted small ms-2">({{ $item->series }})</span>@endif
+                                    <strong class="fs-6">{{ $item->item_name }}</strong>
+                                    @if($item->description)<div class="text-muted small mt-1">{{ $item->description }}</div>@endif
                                 </div>
                                 <div class="fw-bold text-primary">
                                     {{ number_format((float) $item->quantity, 2) }} {{ $item->unit }} × ₹{{ number_format((float) $item->rate, 2) }} = ₹{{ number_format((float) $item->amount, 2) }}
                                 </div>
                             </div>
-                            <div class="row g-2 small">
-                                @if($item->location)<div class="col-6 col-md-4"><span class="text-muted">Location:</span> <strong>{{ $item->location }}</strong></div>@endif
-                                @if($item->width || $item->height)<div class="col-6 col-md-4"><span class="text-muted">Size (W*H):</span> <strong>{{ $item->width }} * {{ $item->height }}</strong></div>@endif
-                                @if($item->glazing)<div class="col-6 col-md-4"><span class="text-muted">Glazing:</span> <strong>{{ $item->glazing }}</strong></div>@endif
-                                @if($item->profile_color)<div class="col-6 col-md-4"><span class="text-muted">Profile Color:</span> <strong>{{ $item->profile_color }}</strong></div>@endif
-                                @if($item->mesh_type)<div class="col-6 col-md-4"><span class="text-muted">Mesh Type:</span> <strong>{{ $item->mesh_type }}</strong></div>@endif
-                                @if($item->track)<div class="col-6 col-md-4"><span class="text-muted">Track:</span> <strong>{{ $item->track }}</strong></div>@endif
-                                @if($item->track_ri)<div class="col-6 col-md-4"><span class="text-muted">Track RI:</span> <strong>{{ $item->track_ri }}</strong></div>@endif
-                                @if($item->sliding_sash)<div class="col-6 col-md-4"><span class="text-muted">Sliding Sash:</span> <strong>{{ $item->sliding_sash }}</strong></div>@endif
-                                @if($item->sliding_sash_ri)<div class="col-6 col-md-4"><span class="text-muted">Sliding Sash RI:</span> <strong>{{ $item->sliding_sash_ri }}</strong></div>@endif
-                                @if($item->flyscreen_sash)<div class="col-6 col-md-4"><span class="text-muted">Flyscreen Sash:</span> <strong>{{ $item->flyscreen_sash }}</strong></div>@endif
-                                @if($item->ai_rail)<div class="col-6 col-md-4"><span class="text-muted">AI Rail:</span> <strong>{{ $item->ai_rail }}</strong></div>@endif
-                                @if($item->accessories_type)<div class="col-6 col-md-4"><span class="text-muted">Accessories:</span> <strong>{{ $item->accessories_type }}</strong></div>@endif
-                                @if($item->handle_type)<div class="col-6 col-md-4"><span class="text-muted">Handle Type:</span> <strong>{{ $item->handle_type }}</strong></div>@endif
-                                @if($item->handle_color)<div class="col-6 col-md-4"><span class="text-muted">Handle Color:</span> <strong>{{ $item->handle_color }}</strong></div>@endif
-                                @if($item->roller)<div class="col-6 col-md-4"><span class="text-muted">Roller:</span> <strong>{{ $item->roller }}</strong></div>@endif
-                                @if($item->outer)<div class="col-6 col-md-4"><span class="text-muted">Outer:</span> <strong>{{ $item->outer }}</strong></div>@endif
-                                @if($item->outer_ai)<div class="col-6 col-md-4"><span class="text-muted">Outer AI:</span> <strong>{{ $item->outer_ai }}</strong></div>@endif
-                            </div>
                             @if($item->images->isNotEmpty())
-                                <div class="d-flex flex-wrap gap-2 mt-3 pt-2 border-top">
+                                <div class="d-flex flex-wrap gap-2 mt-2">
                                     @foreach($item->images as $img)
                                         <a href="{{ asset($img->image_path) }}" target="_blank" class="d-inline-block rounded border overflow-hidden bg-white" style="width: 72px; height: 72px;">
                                             <img src="{{ asset($img->image_path) }}" alt="Product Image" style="width: 100%; height: 100%; object-fit: cover;">
