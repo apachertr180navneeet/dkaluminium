@@ -15,6 +15,8 @@ class QuotationItem extends Model
         'description',
         'width',
         'height',
+        'rounded_width',
+        'rounded_height',
         'quantity',
         'unit',
         'rate',
@@ -24,6 +26,8 @@ class QuotationItem extends Model
     protected $casts = [
         'width' => 'decimal:2',
         'height' => 'decimal:2',
+        'rounded_width' => 'decimal:2',
+        'rounded_height' => 'decimal:2',
         'quantity' => 'decimal:2',
         'rate' => 'decimal:2',
         'amount' => 'decimal:2',

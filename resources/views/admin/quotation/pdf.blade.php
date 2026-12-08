@@ -374,7 +374,12 @@
                     <td>
                         <div class="fw-bold" style="margin-bottom: 4px;">{{ $item->item_name }}</div>
                         @if($item->width || $item->height)
-                            <div style="margin-bottom: 3px;"><strong>Size (W × H) :</strong> {{ rtrim(rtrim(number_format((float) ($item->width ?? 0), 2), '0'), '.') }} mm × {{ rtrim(rtrim(number_format((float) ($item->height ?? 0), 2), '0'), '.') }} mm</div>
+                            <div style="margin-bottom: 3px;">
+                                <strong>Size (W × H) :</strong> {{ rtrim(rtrim(number_format((float) ($item->width ?? 0), 2), '0'), '.') }} mm × {{ rtrim(rtrim(number_format((float) ($item->height ?? 0), 2), '0'), '.') }} mm
+                                @if($item->rounded_width && $item->rounded_height)
+                                    (Rounded: {{ (int) $item->rounded_width }}" × {{ (int) $item->rounded_height }}")
+                                @endif
+                            </div>
                         @endif
                         @if($item->description)
                             <div style="color: #374151;">{{ $item->description }}</div>

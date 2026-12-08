@@ -225,12 +225,17 @@
                             </div>
                             <div class="col-6 col-md-2">
                                 <label class="form-label">Width (mm)</label>
-                                <input type="number" step="0.01" min="0" name="items[{{ $idx }}][width]" class="form-control item-width" placeholder="e.g. 1200" value="{{ $item['width'] ?? '' }}">
+                                <input type="number" step="0.01" min="0" name="items[{{ $idx }}][width]" class="form-control item-width" placeholder="e.g. 1320" value="{{ $item['width'] ?? '' }}">
                             </div>
                             <div class="col-6 col-md-2">
                                 <label class="form-label">Height (mm)</label>
-                                <input type="number" step="0.01" min="0" name="items[{{ $idx }}][height]" class="form-control item-height" placeholder="e.g. 1500" value="{{ $item['height'] ?? '' }}">
+                                <input type="number" step="0.01" min="0" name="items[{{ $idx }}][height]" class="form-control item-height" placeholder="e.g. 1520" value="{{ $item['height'] ?? '' }}">
                             </div>
+                        </div>
+                        <div class="small text-muted mb-2 item-measurement-info">
+                            @if(!empty($item['rounded_width']) && !empty($item['rounded_height']))
+                                Rounded: <strong>{{ (int) $item['rounded_width'] }}" × {{ (int) $item['rounded_height'] }}"</strong> ({{ number_format((float) $item['quantity'], 2) }} Sq.Ft)
+                            @endif
                         </div>
 
                         <div class="row g-2 pt-2 border-top align-items-end">
@@ -336,6 +341,46 @@ document.addEventListener('DOMContentLoaded', function () {
         return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    function calculateSixInchMeasurement(widthMm, heightMm) {
+        if (widthMm <= 0 || heightMm <= 0) {
+            return null;
+        }
+        const widthInches = widthMm / 25.4;
+        const heightInches = heightMm / 25.4;
+        const roundedWidth = Math.ceil(Number((widthInches / 6).toFixed(9))) * 6;
+        const roundedHeight = Math.ceil(Number((heightInches / 6).toFixed(9))) * 6;
+        const totalSqInches = roundedWidth * roundedHeight;
+        const finalSqFt = Math.round((totalSqInches / 144) * 100) / 100;
+
+        return {
+            roundedWidth,
+            roundedHeight,
+            totalSqInches,
+            finalSqFt
+        };
+    }
+
+    function updateRowMeasurement(row) {
+        const wInput = row.querySelector('.item-width');
+        const hInput = row.querySelector('.item-height');
+        const qtyInput = row.querySelector('.item-qty');
+        const infoEl = row.querySelector('.item-measurement-info');
+        if (!wInput || !hInput || !qtyInput) return;
+
+        const w = parseFloat(wInput.value) || 0;
+        const h = parseFloat(hInput.value) || 0;
+        const calc = calculateSixInchMeasurement(w, h);
+
+        if (calc) {
+            qtyInput.value = calc.finalSqFt.toFixed(2);
+            if (infoEl) {
+                infoEl.innerHTML = `Rounded: <strong>${calc.roundedWidth}" × ${calc.roundedHeight}"</strong> (${calc.totalSqInches} sq.in = ${calc.finalSqFt.toFixed(2)} Sq.Ft)`;
+            }
+        } else if (infoEl) {
+            infoEl.innerHTML = '';
+        }
+    }
+
     function recalc() {
         let subtotal = 0;
         const rows = container.querySelectorAll('.item-row');
@@ -377,13 +422,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
                 <div class="col-6 col-md-2">
                     <label class="form-label">Width (mm)</label>
-                    <input type="number" step="0.01" min="0" name="items[${nextIndex}][width]" class="form-control item-width" placeholder="e.g. 1200">
+                    <input type="number" step="0.01" min="0" name="items[${nextIndex}][width]" class="form-control item-width" placeholder="e.g. 1320">
                 </div>
                 <div class="col-6 col-md-2">
                     <label class="form-label">Height (mm)</label>
-                    <input type="number" step="0.01" min="0" name="items[${nextIndex}][height]" class="form-control item-height" placeholder="e.g. 1500">
+                    <input type="number" step="0.01" min="0" name="items[${nextIndex}][height]" class="form-control item-height" placeholder="e.g. 1520">
                 </div>
             </div>
+            <div class="small text-muted mb-2 item-measurement-info"></div>
             <div class="row g-2 pt-2 border-top align-items-end">
                 <div class="col-6 col-sm-3">
                     <label class="form-label">Quantity *</label>
@@ -445,7 +491,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    container.addEventListener('input', recalc);
+    container.addEventListener('input', function (e) {
+        if (e.target.classList.contains('item-width') || e.target.classList.contains('item-height')) {
+            const row = e.target.closest('.item-row');
+            if (row) updateRowMeasurement(row);
+        }
+        recalc();
+    });
     discountInput.addEventListener('input', recalc);
     taxInput.addEventListener('input', recalc);
     recalc();
