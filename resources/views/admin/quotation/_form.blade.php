@@ -244,10 +244,31 @@
                                 <input type="number" step="0.01" min="0" name="items[{{ $idx }}][height]" class="form-control item-height" placeholder="e.g. 1520" value="{{ $item['height'] ?? '' }}">
                             </div>
                         </div>
-                        <div class="small text-muted mb-2 item-measurement-info">
-                            @if(!empty($item['rounded_width']) && !empty($item['rounded_height']))
-                                Rounded: <strong>{{ (int) $item['rounded_width'] }}" × {{ (int) $item['rounded_height'] }}"</strong> ({{ number_format((float) $item['quantity'], 2) }} Sq.Ft)
-                            @endif
+                        <div class="row g-2 mb-3">
+                            <div class="col-6 col-md-2">
+                                <label class="form-label">Width (In)</label>
+                                <input type="text" class="form-control bg-light item-width-in" value="{{ !empty($item['width']) ? number_format((float) $item['width'] / 25.4, 2, '.', '') : '' }}" placeholder="0.00" readonly>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label">Height (In)</label>
+                                <input type="text" class="form-control bg-light item-height-in" value="{{ !empty($item['height']) ? number_format((float) $item['height'] / 25.4, 2, '.', '') : '' }}" placeholder="0.00" readonly>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label">Rounded W (In)</label>
+                                <input type="text" name="items[{{ $idx }}][rounded_width]" class="form-control bg-light item-rounded-w" value="{{ !empty($item['rounded_width']) ? (int) $item['rounded_width'] : '' }}" placeholder="0" readonly>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label">Rounded H (In)</label>
+                                <input type="text" name="items[{{ $idx }}][rounded_height]" class="form-control bg-light item-rounded-h" value="{{ !empty($item['rounded_height']) ? (int) $item['rounded_height'] : '' }}" placeholder="0" readonly>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label">Total Sq.In</label>
+                                <input type="text" class="form-control bg-light item-sq-in" value="{{ (!empty($item['rounded_width']) && !empty($item['rounded_height'])) ? ((int) $item['rounded_width'] * (int) $item['rounded_height']) : '' }}" placeholder="0" readonly>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label">Final Sq.Ft</label>
+                                <input type="text" class="form-control bg-light fw-semibold text-primary item-final-sqft" value="{{ (!empty($item['rounded_width']) && !empty($item['rounded_height'])) ? number_format(((int) $item['rounded_width'] * (int) $item['rounded_height']) / 144, 2, '.', '') : '' }}" placeholder="0.00" readonly>
+                            </div>
                         </div>
 
                         <div class="row g-2 pt-2 border-top align-items-end">
@@ -263,9 +284,9 @@
                                 <label class="form-label">Rate (₹) *</label>
                                 <input type="number" step="0.01" min="0" name="items[{{ $idx }}][rate]" class="form-control item-rate" value="{{ $item['rate'] ?? 0 }}" required>
                             </div>
-                            <div class="col-6 col-sm-3 text-sm-end">
-                                <label class="form-label d-block">Amount</label>
-                                <div class="fw-bold fs-6 text-primary py-1 item-amount-text">₹{{ number_format((float) (($item['quantity'] ?? 1) * ($item['rate'] ?? 0)), 2) }}</div>
+                            <div class="col-6 col-sm-3">
+                                <label class="form-label">Amount (₹)</label>
+                                <input type="text" name="items[{{ $idx }}][amount]" class="form-control bg-light fw-bold text-primary item-amount-input" value="{{ number_format((float) (($item['quantity'] ?? 1) * ($item['rate'] ?? 0)), 2, '.', '') }}" readonly>
                             </div>
                         </div>
 
@@ -381,6 +402,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const finalSqFt = Math.round((totalSqInches / 144) * 100) / 100;
 
         return {
+            widthInches: Math.round(widthInches * 100) / 100,
+            heightInches: Math.round(heightInches * 100) / 100,
             roundedWidth,
             roundedHeight,
             totalSqInches,
@@ -392,7 +415,12 @@ document.addEventListener('DOMContentLoaded', function () {
         const wInput = row.querySelector('.item-width');
         const hInput = row.querySelector('.item-height');
         const qtyInput = row.querySelector('.item-qty');
-        const infoEl = row.querySelector('.item-measurement-info');
+        const wInInput = row.querySelector('.item-width-in');
+        const hInInput = row.querySelector('.item-height-in');
+        const rwInput = row.querySelector('.item-rounded-w');
+        const rhInput = row.querySelector('.item-rounded-h');
+        const sqInInput = row.querySelector('.item-sq-in');
+        const finalSqFtInput = row.querySelector('.item-final-sqft');
         if (!wInput || !hInput || !qtyInput) return;
 
         const w = parseFloat(wInput.value) || 0;
@@ -400,12 +428,20 @@ document.addEventListener('DOMContentLoaded', function () {
         const calc = calculateSixInchMeasurement(w, h);
 
         if (calc) {
+            if (wInInput) wInInput.value = calc.widthInches.toFixed(2);
+            if (hInInput) hInInput.value = calc.heightInches.toFixed(2);
+            if (rwInput) rwInput.value = calc.roundedWidth;
+            if (rhInput) rhInput.value = calc.roundedHeight;
+            if (sqInInput) sqInInput.value = calc.totalSqInches;
+            if (finalSqFtInput) finalSqFtInput.value = calc.finalSqFt.toFixed(2);
             qtyInput.value = calc.finalSqFt.toFixed(2);
-            if (infoEl) {
-                infoEl.innerHTML = `Rounded: <strong>${calc.roundedWidth}" × ${calc.roundedHeight}"</strong> (${calc.totalSqInches} sq.in = ${calc.finalSqFt.toFixed(2)} Sq.Ft)`;
-            }
-        } else if (infoEl) {
-            infoEl.innerHTML = '';
+        } else {
+            if (wInInput) wInInput.value = '';
+            if (hInInput) hInInput.value = '';
+            if (rwInput) rwInput.value = '';
+            if (rhInput) rhInput.value = '';
+            if (sqInInput) sqInInput.value = '';
+            if (finalSqFtInput) finalSqFtInput.value = '';
         }
     }
 
@@ -418,7 +454,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
             const rate = parseFloat(row.querySelector('.item-rate').value) || 0;
             const amount = qty * rate;
-            row.querySelector('.item-amount-text').textContent = formatInr(amount);
+            const amountInput = row.querySelector('.item-amount-input');
+            if (amountInput) amountInput.value = amount.toFixed(2);
             subtotal += amount;
         });
         const applyDiscount = document.querySelector('.apply-discount-radio:checked')?.value === '1';
@@ -461,7 +498,32 @@ document.addEventListener('DOMContentLoaded', function () {
                     <input type="number" step="0.01" min="0" name="items[${nextIndex}][height]" class="form-control item-height" placeholder="e.g. 1520">
                 </div>
             </div>
-            <div class="small text-muted mb-2 item-measurement-info"></div>
+            <div class="row g-2 mb-3">
+                <div class="col-6 col-md-2">
+                    <label class="form-label">Width (In)</label>
+                    <input type="text" class="form-control bg-light item-width-in" placeholder="0.00" readonly>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">Height (In)</label>
+                    <input type="text" class="form-control bg-light item-height-in" placeholder="0.00" readonly>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">Rounded W (In)</label>
+                    <input type="text" name="items[${nextIndex}][rounded_width]" class="form-control bg-light item-rounded-w" placeholder="0" readonly>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">Rounded H (In)</label>
+                    <input type="text" name="items[${nextIndex}][rounded_height]" class="form-control bg-light item-rounded-h" placeholder="0" readonly>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">Total Sq.In</label>
+                    <input type="text" class="form-control bg-light item-sq-in" placeholder="0" readonly>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">Final Sq.Ft</label>
+                    <input type="text" class="form-control bg-light fw-semibold text-primary item-final-sqft" placeholder="0.00" readonly>
+                </div>
+            </div>
             <div class="row g-2 pt-2 border-top align-items-end">
                 <div class="col-6 col-sm-3">
                     <label class="form-label">Quantity *</label>
@@ -475,9 +537,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     <label class="form-label">Rate (₹) *</label>
                     <input type="number" step="0.01" min="0" name="items[${nextIndex}][rate]" class="form-control item-rate" value="0" required>
                 </div>
-                <div class="col-6 col-sm-3 text-sm-end">
-                    <label class="form-label d-block">Amount</label>
-                    <div class="fw-bold fs-6 text-primary py-1 item-amount-text">₹0.00</div>
+                <div class="col-6 col-sm-3">
+                    <label class="form-label">Amount (₹)</label>
+                    <input type="text" name="items[${nextIndex}][amount]" class="form-control bg-light fw-bold text-primary item-amount-input" value="0.00" readonly>
                 </div>
             </div>
             <div class="mt-3 pt-2 border-top">
