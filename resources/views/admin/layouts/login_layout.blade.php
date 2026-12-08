@@ -18,8 +18,8 @@
         <link rel="stylesheet" href="{{asset('assets/admin/css/demo.css')}}" />
         <link rel="stylesheet" href="{{asset('assets/admin/vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" />
         <link rel="stylesheet" href="{{asset('assets/admin/vendor/css/pages/page-auth.css')}}" />
-        <link rel="stylesheet" href="{{asset('assets/admin/css/sweet-alert.css')}}" />
         <link rel="stylesheet" href="{{asset('assets/admin/css/premium.css')}}" />
+        <link rel="stylesheet" href="{{asset('assets/admin/css/sweet-alert.css')}}" />
         <script src="{{asset('assets/admin/vendor/js/helpers.js')}}"></script>
         <script src="{{asset('assets/admin/js/config.js')}}"></script>
         <style>

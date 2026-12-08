@@ -2,21 +2,31 @@ div:where(.swal2-container) {
     z-index: 1080 !important;
 }
 
-/* Attractive Toast Notifications (overrides modal-sized .swal2-popup padding in premium.css) */
+/* Compact, Attractive Toast Notifications */
 .swal2-container .swal2-popup.swal2-toast {
-    padding: 0.85rem 1.1rem !important;
-    border-radius: 16px !important;
-    background: rgba(255, 255, 255, 0.95) !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    align-self: start !important;
+    justify-self: end !important;
+    height: auto !important;
+    min-height: 0 !important;
+    width: auto !important;
+    min-width: 280px !important;
+    max-width: 420px !important;
+    padding: 0.75rem 1rem !important;
+    margin: 0 !important;
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, 0.96) !important;
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(226, 232, 240, 0.9) !important;
+    border: 1px solid rgba(226, 232, 240, 0.95) !important;
     border-left: 4px solid #A05AFF !important;
-    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(160, 90, 255, 0.08) !important;
-    align-items: center !important;
-    gap: 0.65rem;
-    min-width: 290px;
-    max-width: 420px;
-    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(160, 90, 255, 0.08) !important;
+    gap: 0.65rem !important;
+    overflow: hidden !important;
     font-family: 'Outfit', 'Public Sans', sans-serif !important;
 }
 
@@ -37,15 +47,17 @@ div:where(.swal2-container) {
 }
 
 .swal2-container .swal2-popup.swal2-toast .swal2-icon {
-    margin: 0 0.25rem 0 0 !important;
-    transform: scale(0.88);
-    flex-shrink: 0;
+    margin: 0 !important;
+    transform: scale(0.82);
+    flex-shrink: 0 !important;
 }
 
 .swal2-container .swal2-popup.swal2-toast .swal2-title {
     margin: 0 !important;
     padding: 0 !important;
-    font-size: 0.925rem !important;
+    flex: 1 1 auto !important;
+    text-align: left !important;
+    font-size: 0.9rem !important;
     font-weight: 600 !important;
     color: #1e293b !important;
     line-height: 1.35 !important;
@@ -53,13 +65,18 @@ div:where(.swal2-container) {
 }
 
 .swal2-container .swal2-popup.swal2-toast .swal2-close {
+    position: static !important;
+    margin: 0 0 0 0.25rem !important;
+    flex-shrink: 0 !important;
     width: 1.5rem !important;
     height: 1.5rem !important;
     font-size: 1.15rem !important;
     color: #94a3b8 !important;
     border-radius: 8px;
     transition: all 0.2s ease;
-    align-self: center;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
 .swal2-container .swal2-popup.swal2-toast .swal2-close:hover {
