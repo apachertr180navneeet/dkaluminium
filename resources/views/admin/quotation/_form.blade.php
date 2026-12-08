@@ -110,6 +110,16 @@
         justify-content: center;
         cursor: pointer;
     }
+    .apply-discount-radio {
+        cursor: pointer;
+    }
+    .apply-discount-radio:checked {
+        background-color: #A05AFF !important;
+        border-color: #A05AFF !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23fff'/%3e%3c/svg%3e") !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+    }
 </style>
 
 @if($errors->any())
