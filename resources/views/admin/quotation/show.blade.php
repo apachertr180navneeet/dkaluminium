@@ -45,6 +45,11 @@
                                 <div>
                                     <span class="badge bg-label-primary me-2">#{{ $i + 1 }}</span>
                                     <strong class="fs-6">{{ $item->item_name }}</strong>
+                                    @if($item->width || $item->height)
+                                        <span class="badge bg-label-info ms-2">
+                                            {{ rtrim(rtrim(number_format((float) ($item->width ?? 0), 2), '0'), '.') }} mm × {{ rtrim(rtrim(number_format((float) ($item->height ?? 0), 2), '0'), '.') }} mm
+                                        </span>
+                                    @endif
                                     @if($item->description)<div class="text-muted small mt-1">{{ $item->description }}</div>@endif
                                 </div>
                                 <div class="fw-bold text-primary">

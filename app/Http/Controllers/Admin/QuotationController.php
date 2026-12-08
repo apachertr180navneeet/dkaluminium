@@ -217,6 +217,8 @@ class QuotationController extends Controller
             'items' => ['required', 'array', 'min:1'],
             'items.*.item_name' => ['required', 'string', 'max:255'],
             'items.*.description' => ['nullable', 'string', 'max:500'],
+            'items.*.width' => ['nullable', 'numeric', 'min:0'],
+            'items.*.height' => ['nullable', 'numeric', 'min:0'],
             'items.*.quantity' => ['required', 'numeric', 'min:0.01'],
             'items.*.unit' => ['nullable', 'string', 'max:50'],
             'items.*.rate' => ['required', 'numeric', 'min:0'],
@@ -282,6 +284,8 @@ class QuotationController extends Controller
             $items[] = [
                 'item_name' => $row['item_name'],
                 'description' => $row['description'] ?? null,
+                'width' => isset($row['width']) && $row['width'] !== '' ? (float) $row['width'] : null,
+                'height' => isset($row['height']) && $row['height'] !== '' ? (float) $row['height'] : null,
                 'quantity' => $qty,
                 'unit' => $row['unit'] ?: 'Sq.Ft',
                 'rate' => $rate,

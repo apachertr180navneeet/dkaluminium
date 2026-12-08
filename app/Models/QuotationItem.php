@@ -13,6 +13,8 @@ class QuotationItem extends Model
         'quotation_id',
         'item_name',
         'description',
+        'width',
+        'height',
         'quantity',
         'unit',
         'rate',
@@ -20,6 +22,8 @@ class QuotationItem extends Model
     ];
 
     protected $casts = [
+        'width' => 'decimal:2',
+        'height' => 'decimal:2',
         'quantity' => 'decimal:2',
         'rate' => 'decimal:2',
         'amount' => 'decimal:2',

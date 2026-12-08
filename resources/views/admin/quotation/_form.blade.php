@@ -4,6 +4,8 @@
         [
             'item_name' => '',
             'description' => '',
+            'width' => '',
+            'height' => '',
             'quantity' => 1,
             'unit' => 'Sq.Ft',
             'rate' => 0,
@@ -213,13 +215,21 @@
                         </div>
 
                         <div class="row g-2 mb-3">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label class="form-label">Item Name *</label>
                                 <input type="text" name="items[{{ $idx }}][item_name]" class="form-control" placeholder="e.g. 3-Track Sliding Window" value="{{ $item['item_name'] ?? '' }}" required>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label class="form-label">Description</label>
                                 <input type="text" name="items[{{ $idx }}][description]" class="form-control" placeholder="Optional details..." value="{{ $item['description'] ?? '' }}">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label">Width (mm)</label>
+                                <input type="number" step="0.01" min="0" name="items[{{ $idx }}][width]" class="form-control item-width" placeholder="e.g. 1200" value="{{ $item['width'] ?? '' }}">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label">Height (mm)</label>
+                                <input type="number" step="0.01" min="0" name="items[{{ $idx }}][height]" class="form-control item-height" placeholder="e.g. 1500" value="{{ $item['height'] ?? '' }}">
                             </div>
                         </div>
 
@@ -230,7 +240,7 @@
                             </div>
                             <div class="col-6 col-sm-3">
                                 <label class="form-label">Unit</label>
-                                <input type="text" name="items[{{ $idx }}][unit]" class="form-control" value="{{ $item['unit'] ?? 'Sq.Ft' }}">
+                                <input type="text" name="items[{{ $idx }}][unit]" class="form-control bg-light" value="{{ $item['unit'] ?: 'Sq.Ft' }}" readonly>
                             </div>
                             <div class="col-6 col-sm-3">
                                 <label class="form-label">Rate (₹) *</label>
@@ -357,13 +367,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 </button>
             </div>
             <div class="row g-2 mb-3">
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label class="form-label">Item Name *</label>
                     <input type="text" name="items[${nextIndex}][item_name]" class="form-control" placeholder="e.g. 3-Track Sliding Window" required>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label class="form-label">Description</label>
                     <input type="text" name="items[${nextIndex}][description]" class="form-control" placeholder="Optional details...">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">Width (mm)</label>
+                    <input type="number" step="0.01" min="0" name="items[${nextIndex}][width]" class="form-control item-width" placeholder="e.g. 1200">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">Height (mm)</label>
+                    <input type="number" step="0.01" min="0" name="items[${nextIndex}][height]" class="form-control item-height" placeholder="e.g. 1500">
                 </div>
             </div>
             <div class="row g-2 pt-2 border-top align-items-end">
@@ -373,7 +391,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
                 <div class="col-6 col-sm-3">
                     <label class="form-label">Unit</label>
-                    <input type="text" name="items[${nextIndex}][unit]" class="form-control" value="Sq.Ft">
+                    <input type="text" name="items[${nextIndex}][unit]" class="form-control bg-light" value="Sq.Ft" readonly>
                 </div>
                 <div class="col-6 col-sm-3">
                     <label class="form-label">Rate (₹) *</label>

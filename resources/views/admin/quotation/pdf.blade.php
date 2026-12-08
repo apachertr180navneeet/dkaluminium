@@ -349,6 +349,9 @@
                     <td>
                         <div class="item-visual-header">
                             <strong>{{ $idx + 1 }}. - {{ $idx + 1 }}</strong><br>
+                            @if($item->width || $item->height)
+                                Size : W = {{ rtrim(rtrim(number_format((float) ($item->width ?? 0), 2), '0'), '.') }} mm; H = {{ rtrim(rtrim(number_format((float) ($item->height ?? 0), 2), '0'), '.') }} mm<br>
+                            @endif
                             {{ $item->item_name }}
                         </div>
 
@@ -370,6 +373,9 @@
                     <!-- Details -->
                     <td>
                         <div class="fw-bold" style="margin-bottom: 4px;">{{ $item->item_name }}</div>
+                        @if($item->width || $item->height)
+                            <div style="margin-bottom: 3px;"><strong>Size (W × H) :</strong> {{ rtrim(rtrim(number_format((float) ($item->width ?? 0), 2), '0'), '.') }} mm × {{ rtrim(rtrim(number_format((float) ($item->height ?? 0), 2), '0'), '.') }} mm</div>
+                        @endif
                         @if($item->description)
                             <div style="color: #374151;">{{ $item->description }}</div>
                         @endif
