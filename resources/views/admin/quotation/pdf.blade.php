@@ -427,11 +427,6 @@
                                 <span class="dim-badge">
                                     {{ rtrim(rtrim(number_format((float) ($item->width ?? 0), 2), '0'), '.') }} mm × {{ rtrim(rtrim(number_format((float) ($item->height ?? 0), 2), '0'), '.') }} mm
                                 </span>
-                                @if($item->rounded_width && $item->rounded_height)
-                                    <span class="rounded-badge">
-                                        {{ (int) $item->rounded_width }}" × {{ (int) $item->rounded_height }}"
-                                    </span>
-                                @endif
                             </div>
                         @endif
                         @if($item->description)

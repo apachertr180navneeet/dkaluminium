@@ -48,9 +48,6 @@
                                     @if($item->width || $item->height)
                                         <span class="badge bg-label-info ms-2">
                                             {{ rtrim(rtrim(number_format((float) ($item->width ?? 0), 2), '0'), '.') }} mm × {{ rtrim(rtrim(number_format((float) ($item->height ?? 0), 2), '0'), '.') }} mm
-                                            @if($item->rounded_width && $item->rounded_height)
-                                                → {{ (int) $item->rounded_width }}" × {{ (int) $item->rounded_height }}"
-                                            @endif
                                         </span>
                                     @endif
                                     @if($item->description)<div class="text-muted small mt-1">{{ $item->description }}</div>@endif

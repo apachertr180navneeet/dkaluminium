@@ -281,14 +281,10 @@ class QuotationController extends Controller
         foreach ($rawItems as $row) {
             $width = isset($row['width']) && $row['width'] !== '' ? (float) $row['width'] : null;
             $height = isset($row['height']) && $row['height'] !== '' ? (float) $row['height'] : null;
-            $roundedWidth = null;
-            $roundedHeight = null;
             $qty = (float) $row['quantity'];
 
             if ($width !== null && $height !== null && $width > 0 && $height > 0) {
                 $calc = MeasurementService::calculate($width, $height);
-                $roundedWidth = $calc['rounded_width'];
-                $roundedHeight = $calc['rounded_height'];
                 $qty = $calc['final_sqft'];
             }
 
@@ -301,8 +297,6 @@ class QuotationController extends Controller
                 'description' => $row['description'] ?? null,
                 'width' => $width,
                 'height' => $height,
-                'rounded_width' => $roundedWidth,
-                'rounded_height' => $roundedHeight,
                 'quantity' => $qty,
                 'unit' => $row['unit'] ?: 'Sq.Ft',
                 'rate' => $rate,
