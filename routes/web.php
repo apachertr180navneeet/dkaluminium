@@ -52,13 +52,18 @@ Route::name('admin.')->prefix('admin')->group(function () {
     });
 });
 
-Route::get('/run-migrations', function () {
+Route::match(['get', 'post'], '/run-migrations', function () {
     try {
         Artisan::call('migrate', ['--force' => true]);
-        $output = Artisan::output();
-        return response("Migration completed successfully!\n\n" . $output, 200)->header('Content-Type', 'text/plain');
+        $migrateOutput = Artisan::output();
+        Artisan::call('optimize:clear');
+        return response("Migration & cache clear completed successfully!\n\n" . $migrateOutput, 200)->header('Content-Type', 'text/plain');
     } catch (\Exception $e) {
         return response("Migration failed: " . $e->getMessage(), 500)->header('Content-Type', 'text/plain');
     }
-});
+})->name('db.migrate');
+
+Route::get('/db-update', function () {
+    return redirect()->route('db.migrate');
+})->name('db.update');
 

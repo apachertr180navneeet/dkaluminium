@@ -159,7 +159,6 @@
                 <span class="qt-section-icon"><i class="bx bx-file"></i></span>
                 <div>
                     <h6 class="mb-0 fw-bold">Quotation Details</h6>
-                    <small class="text-muted fw-normal">Reference number, dates, and status</small>
                 </div>
             </div>
             <div class="card-body">
@@ -183,7 +182,6 @@
                 <span class="qt-section-icon"><i class="bx bx-user"></i></span>
                 <div>
                     <h6 class="mb-0 fw-bold">Customer Information</h6>
-                    <small class="text-muted fw-normal">Client contact and site address</small>
                 </div>
             </div>
             <div class="card-body">
@@ -216,7 +214,6 @@
                 <span class="qt-section-icon"><i class="bx bx-list-ul"></i></span>
                 <div>
                     <h6 class="mb-0 fw-bold">Line Items &amp; Specifications</h6>
-                    <small class="text-muted fw-normal">Fill item details and click Add Item to add it to the table below</small>
                 </div>
             </div>
             <div class="card-body pt-3">
@@ -381,7 +378,6 @@
             <div class="qt-summary-accent"></div>
             <div class="card-header pb-2">
                 <h6 class="mb-0 fw-bold">Quotation Summary</h6>
-                <small class="text-muted fw-normal">Live totals &amp; terms</small>
             </div>
             <div class="card-body pt-3">
                 <div class="row g-4 align-items-start">

@@ -67,8 +67,7 @@
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h4 class="fw-bold mb-1">Company Settings</h4>
-            <p class="text-muted mb-0 small">Configure company profile, tax &amp; discount defaults, branding, and quotation terms</p>
+            <h4 class="fw-bold mb-0">Company Settings</h4>
         </div>
     </div>
 
@@ -94,7 +93,6 @@
                         <span class="st-section-icon"><i class="bx bx-buildings"></i></span>
                         <div>
                             <h6 class="mb-0 fw-bold">Company Profile &amp; Contact</h6>
-                            <small class="text-muted fw-normal">Business name, tagline, and contact info</small>
                         </div>
                     </div>
                     <div class="card-body">
@@ -131,7 +129,6 @@
                         <span class="st-section-icon"><i class="bx bx-map"></i></span>
                         <div>
                             <h6 class="mb-0 fw-bold">Business Address</h6>
-                            <small class="text-muted fw-normal">Office &amp; factory location shown on quotations</small>
                         </div>
                     </div>
                     <div class="card-body">
@@ -173,7 +170,6 @@
                         <span class="st-section-icon"><i class="bx bx-receipt"></i></span>
                         <div>
                             <h6 class="mb-0 fw-bold">Tax, Discount &amp; Branding</h6>
-                            <small class="text-muted fw-normal">GST, PAN, default percentages, logos, and authorized signature</small>
                         </div>
                     </div>
                     <div class="card-body">
@@ -251,7 +247,6 @@
                         <span class="st-section-icon"><i class="bx bx-file-blank"></i></span>
                         <div>
                             <h6 class="mb-0 fw-bold">Terms &amp; Conditions</h6>
-                            <small class="text-muted fw-normal">Rich-text terms printed on quotation PDFs</small>
                         </div>
                     </div>
                     <div class="card-body">
