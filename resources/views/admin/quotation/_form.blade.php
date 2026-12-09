@@ -85,8 +85,6 @@
         font-size: 0.85rem;
     }
     .qt-summary-card {
-        position: sticky;
-        top: 90px;
         overflow: hidden;
     }
     .qt-summary-accent {
@@ -138,10 +136,9 @@
 @endif
 
 <div class="row g-4">
-    <!-- Left 8 Columns -->
-    <div class="col-xl-8">
-        <!-- Quotation Details -->
-        <div class="card qt-card mb-4">
+    <!-- Top 2 Columns: Quotation Details & Customer Information -->
+    <div class="col-lg-6">
+        <div class="card qt-card h-100">
             <div class="card-header d-flex align-items-center gap-2 pb-2">
                 <span class="qt-section-icon"><i class="bx bx-file"></i></span>
                 <div>
@@ -151,19 +148,19 @@
             </div>
             <div class="card-body pt-3">
                 <div class="row g-3">
-                    <div class="col-sm-6 col-md-3">
+                    <div class="col-sm-6">
                         <label class="form-label small fw-semibold text-muted text-uppercase">Quotation # <span class="text-danger">*</span></label>
                         <input type="text" name="quotation_number" class="form-control fw-semibold" value="{{ old('quotation_number', $isEdit ? $quotation->quotation_number : $nextNumber) }}" required>
                     </div>
-                    <div class="col-sm-6 col-md-3">
+                    <div class="col-sm-6">
                         <label class="form-label small fw-semibold text-muted text-uppercase">Date <span class="text-danger">*</span></label>
                         <input type="date" name="quotation_date" class="form-control" value="{{ old('quotation_date', $isEdit ? $quotation->quotation_date?->format('Y-m-d') : date('Y-m-d')) }}" required>
                     </div>
-                    <div class="col-sm-6 col-md-3">
+                    <div class="col-sm-6">
                         <label class="form-label small fw-semibold text-muted text-uppercase">Valid Until</label>
                         <input type="date" name="valid_until" class="form-control" value="{{ old('valid_until', $isEdit ? $quotation->valid_until?->format('Y-m-d') : '') }}">
                     </div>
-                    <div class="col-sm-6 col-md-3">
+                    <div class="col-sm-6">
                         <label class="form-label small fw-semibold text-muted text-uppercase">Status</label>
                         <select name="status" class="form-select" style="border-radius: 12px; padding: 0.72rem 1rem;">
                             @foreach(['draft', 'sent', 'approved', 'rejected', 'expired'] as $st)
@@ -174,9 +171,10 @@
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Customer Information -->
-        <div class="card qt-card mb-4">
+    <div class="col-lg-6">
+        <div class="card qt-card h-100">
             <div class="card-header d-flex align-items-center gap-2 pb-2">
                 <span class="qt-section-icon"><i class="bx bx-user"></i></span>
                 <div>
@@ -205,8 +203,10 @@
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Line Items Entry + Table -->
+    <!-- Full Width: Line Items Entry + Table -->
+    <div class="col-12">
         <div class="card qt-card">
             <div class="card-header d-flex align-items-center gap-2 pb-2">
                 <span class="qt-section-icon"><i class="bx bx-list-ul"></i></span>
@@ -371,8 +371,8 @@
         </div>
     </div>
 
-    <!-- Right 4 Columns: Sticky Summary & Notes -->
-    <div class="col-xl-4">
+    <!-- Bottom: Quotation Summary & Notes (Full Width) -->
+    <div class="col-12">
         <div class="card qt-card qt-summary-card">
             <div class="qt-summary-accent"></div>
             <div class="card-header pb-2">
@@ -380,54 +380,57 @@
                 <small class="text-muted fw-normal">Live totals &amp; terms</small>
             </div>
             <div class="card-body pt-3">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-muted">Subtotal</span>
-                    <span class="fw-semibold fs-6" id="summary-subtotal">₹0.00</span>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label small fw-semibold text-muted text-uppercase mb-1 d-block">
-                        Discount ({{ rtrim(rtrim(number_format($discountPercent, 2), '0'), '.') }}% from Settings)
-                    </label>
-                    <div class="d-flex gap-3 align-items-center mb-1">
-                        <div class="form-check mb-0">
-                            <input class="form-check-input apply-discount-radio" type="radio" name="apply_discount" id="discount-no" value="0" @checked($applyDiscount !== '1')>
-                            <label class="form-check-label" for="discount-no">No</label>
+                <div class="row g-4 align-items-start">
+                    <div class="col-lg-7">
+                        <label class="form-label small fw-semibold text-muted text-uppercase mb-1">Notes / Terms</label>
+                        <textarea name="notes" rows="5" class="form-control" placeholder="Delivery timeline, payment terms, warranty...">{{ old('notes', $isEdit ? $quotation->notes : '') }}</textarea>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-muted">Subtotal</span>
+                            <span class="fw-semibold fs-6" id="summary-subtotal">₹0.00</span>
                         </div>
-                        <div class="form-check mb-0">
-                            <input class="form-check-input apply-discount-radio" type="radio" name="apply_discount" id="discount-yes" value="1" @checked($applyDiscount === '1')>
-                            <label class="form-check-label" for="discount-yes">Yes ({{ rtrim(rtrim(number_format($discountPercent, 2), '0'), '.') }}%)</label>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted text-uppercase mb-1 d-block">
+                                Discount ({{ rtrim(rtrim(number_format($discountPercent, 2), '0'), '.') }}% from Settings)
+                            </label>
+                            <div class="d-flex gap-3 align-items-center mb-1">
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input apply-discount-radio" type="radio" name="apply_discount" id="discount-no" value="0" @checked($applyDiscount !== '1')>
+                                    <label class="form-check-label" for="discount-no">No</label>
+                                </div>
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input apply-discount-radio" type="radio" name="apply_discount" id="discount-yes" value="1" @checked($applyDiscount === '1')>
+                                    <label class="form-check-label" for="discount-yes">Yes ({{ rtrim(rtrim(number_format($discountPercent, 2), '0'), '.') }}%)</label>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted">
+                                <span>Discount Amount</span>
+                                <span class="fw-semibold text-success" id="summary-discount">- ₹0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted text-uppercase mb-1">Tax / GST (₹)</label>
+                            <input type="number" step="0.01" min="0" name="tax_amount" id="tax-input" class="form-control" value="{{ old('tax_amount', $isEdit ? $quotation->tax_amount : 0) }}">
+                        </div>
+
+                        <div class="qt-total-box d-flex justify-content-between align-items-center mb-4">
+                            <span class="fw-bold text-dark">Grand Total</span>
+                            <span class="fw-bold fs-4 text-primary" id="summary-total">₹0.00</span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <a href="{{ $isEdit ? route('admin.quotations.show', $quotation->id) : route('admin.quotations.index') }}" class="btn btn-outline-secondary py-2 flex-fill" style="border-radius: 12px;">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary py-2 flex-fill d-flex align-items-center justify-content-center gap-2">
+                                <i class="bx bx-check-circle fs-5"></i>
+                                <span>{{ $isEdit ? 'Update Quotation' : 'Save Quotation' }}</span>
+                            </button>
                         </div>
                     </div>
-                    <div class="d-flex justify-content-between small text-muted">
-                        <span>Discount Amount</span>
-                        <span class="fw-semibold text-success" id="summary-discount">- ₹0.00</span>
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label small fw-semibold text-muted text-uppercase mb-1">Tax / GST (₹)</label>
-                    <input type="number" step="0.01" min="0" name="tax_amount" id="tax-input" class="form-control" value="{{ old('tax_amount', $isEdit ? $quotation->tax_amount : 0) }}">
-                </div>
-
-                <div class="qt-total-box d-flex justify-content-between align-items-center mb-4">
-                    <span class="fw-bold text-dark">Grand Total</span>
-                    <span class="fw-bold fs-4 text-primary" id="summary-total">₹0.00</span>
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label small fw-semibold text-muted text-uppercase mb-1">Notes / Terms</label>
-                    <textarea name="notes" rows="3" class="form-control" placeholder="Delivery timeline, payment terms, warranty...">{{ old('notes', $isEdit ? $quotation->notes : '') }}</textarea>
-                </div>
-
-                <div class="d-grid gap-2">
-                    <button type="submit" class="btn btn-primary py-2 d-flex align-items-center justify-content-center gap-2">
-                        <i class="bx bx-check-circle fs-5"></i>
-                        <span>{{ $isEdit ? 'Update Quotation' : 'Save Quotation' }}</span>
-                    </button>
-                    <a href="{{ $isEdit ? route('admin.quotations.show', $quotation->id) : route('admin.quotations.index') }}" class="btn btn-outline-secondary py-2" style="border-radius: 12px;">
-                        Cancel
-                    </a>
                 </div>
             </div>
         </div>

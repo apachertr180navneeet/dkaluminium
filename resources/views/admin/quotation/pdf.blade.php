@@ -517,7 +517,7 @@
         <div class="section-heading">Terms &amp; Conditions</div>
 
         @if(!empty($company->terms_conditions))
-            <div style="white-space: pre-line; font-size: 8.5px; color: #334155;">{{ $company->terms_conditions }}</div>
+            <div style="font-size: 8.5px; color: #334155;">{!! $company->terms_conditions !!}</div>
         @else
             <ol class="terms-list">
                 <li><strong>Payment Terms:</strong> 50% advance along with the confirmed order and 50% prior to dispatch/delivery.</li>

@@ -33,6 +33,7 @@ class CompanySettingController extends Controller
                 'zip_code' => 'nullable|string|max:20',
                 'country' => 'nullable|string|max:100',
                 'gst_number' => 'nullable|string|max:50',
+                'gst_percentage' => 'nullable|numeric|min:0|max:100',
                 'pan_number' => 'nullable|string|max:50',
                 'discount_amount' => 'nullable|numeric|min:0|max:100',
                 'terms_conditions' => 'nullable|string',

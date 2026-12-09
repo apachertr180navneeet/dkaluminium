@@ -72,6 +72,11 @@
                         @error('gst_number') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-md-6">
+                        <label class="form-label table-dark-text">GST (%)</label>
+                        <input type="number" step="any" min="0" max="100" name="gst_percentage" class="custom-input no-icon @error('gst_percentage') is-invalid @enderror" value="{{ old('gst_percentage', $setting->gst_percentage ?? '18.00') }}" placeholder="18.00">
+                        @error('gst_percentage') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-6">
                         <label class="form-label table-dark-text">PAN Number</label>
                         <input type="text" name="pan_number" class="custom-input no-icon @error('pan_number') is-invalid @enderror" value="{{ old('pan_number', $setting->pan_number ?? '') }}">
                         @error('pan_number') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -98,7 +103,7 @@
                     </div>
                     <div class="col-md-12">
                         <label class="form-label table-dark-text">Terms & Conditions</label>
-                        <textarea name="terms_conditions" class="custom-input no-icon @error('terms_conditions') is-invalid @enderror" rows="4">{{ old('terms_conditions', $setting->terms_conditions ?? '') }}</textarea>
+                        <textarea id="terms_conditions" name="terms_conditions" class="custom-input no-icon @error('terms_conditions') is-invalid @enderror" rows="6">{{ old('terms_conditions', $setting->terms_conditions ?? '') }}</textarea>
                         @error('terms_conditions') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-md-12">
@@ -114,4 +119,26 @@
         </div>
     </div>
 </div>
+@endsection
+
+@section('script')
+<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const el = document.querySelector('#terms_conditions');
+    if (el && typeof ClassicEditor !== 'undefined') {
+        ClassicEditor.create(el, {
+            toolbar: [
+                'heading', '|',
+                'bold', 'italic', 'underline', '|',
+                'bulletedList', 'numberedList', '|',
+                'link', 'blockQuote', '|',
+                'undo', 'redo'
+            ]
+        }).catch(function (error) {
+            console.error(error);
+        });
+    }
+});
+</script>
 @endsection
