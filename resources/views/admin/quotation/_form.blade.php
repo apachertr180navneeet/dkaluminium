@@ -3,6 +3,28 @@
     $discountPercent = (float) ($companyDiscountPercent ?? \App\Models\CompanySetting::value('discount_amount') ?? 0);
     $applyDiscount = old('apply_discount', ($isEdit && (float) $quotation->discount_amount > 0) ? '1' : '0');
     $existingItems = old('items', $isEdit ? $quotation->items->toArray() : []);
+
+    $specFields = [
+        ['key' => 'series', 'label' => 'Series', 'placeholder' => 'e.g. 27mm / 40mm'],
+        ['key' => 'location', 'label' => 'Location', 'placeholder' => 'e.g. Living Room'],
+        ['key' => 'design_name', 'label' => 'Design Name *', 'placeholder' => 'e.g. 3-Track Sliding', 'required' => true],
+        ['key' => 'size', 'label' => 'Size (Width * Height mm)', 'type' => 'size'],
+        ['key' => 'glazing', 'label' => 'Glazing', 'placeholder' => 'e.g. 5mm Clear Toughened'],
+        ['key' => 'profile_color', 'label' => 'Profile Color', 'placeholder' => 'e.g. Anodized Black'],
+        ['key' => 'mesh_type', 'label' => 'Mesh Type', 'placeholder' => 'e.g. SS 304'],
+        ['key' => 'track', 'label' => 'Track', 'placeholder' => 'e.g. 3 Track'],
+        ['key' => 'track_ri', 'label' => 'Track RI', 'placeholder' => 'Track RI'],
+        ['key' => 'sliding_sash', 'label' => 'Sliding Sash', 'placeholder' => 'Sliding Sash'],
+        ['key' => 'sliding_sash_ri', 'label' => 'Sliding Sash RI', 'placeholder' => 'Sliding Sash RI'],
+        ['key' => 'flyscreen_sash', 'label' => 'Flyscreen Sash', 'placeholder' => 'Flyscreen Sash'],
+        ['key' => 'ai_rail', 'label' => 'AI Rail', 'placeholder' => 'AI Rail'],
+        ['key' => 'accessories_type', 'label' => 'Accessories Type', 'placeholder' => 'e.g. Standard'],
+        ['key' => 'handle_type', 'label' => 'Handle Type', 'placeholder' => 'e.g. D-Handle'],
+        ['key' => 'handle_color', 'label' => 'Handle Color', 'placeholder' => 'e.g. Matt Black'],
+        ['key' => 'roller', 'label' => 'Roller', 'placeholder' => 'e.g. Heavy Duty'],
+        ['key' => 'outer', 'label' => 'Outer', 'placeholder' => 'Outer'],
+        ['key' => 'outer_ai', 'label' => 'Outer AI', 'placeholder' => 'Outer AI'],
+    ];
 @endphp
 
 <style>
@@ -58,9 +80,9 @@
     }
     .qt-items-table tbody td {
         padding: 0.75rem 0.65rem;
-        vertical-align: middle;
+        vertical-align: top;
         border-color: #f1f5f9;
-        font-size: 0.875rem;
+        font-size: 0.85rem;
     }
     .qt-summary-card {
         position: sticky;
@@ -189,7 +211,7 @@
             <div class="card-header d-flex align-items-center gap-2 pb-2">
                 <span class="qt-section-icon"><i class="bx bx-list-ul"></i></span>
                 <div>
-                    <h6 class="mb-0 fw-bold">Line Items</h6>
+                    <h6 class="mb-0 fw-bold">Line Items &amp; Specifications</h6>
                     <small class="text-muted fw-normal">Fill item details and click Add Item to add it to the table below</small>
                 </div>
             </div>
@@ -197,22 +219,30 @@
                 <!-- Single Item Entry Box -->
                 <div class="qt-item-box" id="item-entry-box">
                     <div class="row g-2 mb-3">
-                        <div class="col-md-4">
-                            <label class="form-label">Item Name *</label>
-                            <input type="text" id="entry-item-name" class="form-control" placeholder="e.g. 3-Track Sliding Window">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Description</label>
-                            <input type="text" id="entry-description" class="form-control" placeholder="Optional details...">
-                        </div>
-                        <div class="col-6 col-md-2">
-                            <label class="form-label">Width (mm)</label>
-                            <input type="number" step="0.01" min="0" id="entry-width" class="form-control" placeholder="e.g. 1320">
-                        </div>
-                        <div class="col-6 col-md-2">
-                            <label class="form-label">Height (mm)</label>
-                            <input type="number" step="0.01" min="0" id="entry-height" class="form-control" placeholder="e.g. 1520">
-                        </div>
+                        @foreach($specFields as $field)
+                            @if(($field['type'] ?? 'text') === 'size')
+                                <div class="col-sm-6 col-md-4 col-lg-3">
+                                    <label class="form-label">{{ $field['label'] }}</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" step="0.01" min="0" id="entry-width" class="form-control" placeholder="W">
+                                        <span class="input-group-text bg-white border-0 px-1 fw-bold">*</span>
+                                        <input type="number" step="0.01" min="0" id="entry-height" class="form-control" placeholder="H">
+                                    </div>
+                                </div>
+                            @else
+                                <div class="col-sm-6 col-md-4 col-lg-3">
+                                    <label class="form-label">{{ $field['label'] }}</label>
+                                    <input
+                                        type="text"
+                                        id="entry-{{ $field['key'] }}"
+                                        class="form-control entry-spec-input"
+                                        data-key="{{ $field['key'] }}"
+                                        data-label="{{ str_replace(' *', '', $field['label']) }}"
+                                        placeholder="{{ $field['placeholder'] }}"
+                                    >
+                                </div>
+                            @endif
+                        @endforeach
                     </div>
 
                     <div class="row g-2 pt-2 border-top align-items-end">
@@ -240,9 +270,12 @@
                             <input type="file" id="entry-images" class="form-control" multiple accept="image/*">
                             <div class="d-flex flex-wrap gap-2 mt-2" id="entry-images-preview"></div>
                         </div>
-                        <div class="col-md-4 text-md-end">
-                            <button type="button" id="add-item-to-table" class="btn btn-primary w-100 d-inline-flex align-items-center justify-content-center gap-1">
-                                <i class="bx bx-plus"></i> Add Item
+                        <div class="col-md-4 text-md-end d-flex gap-2 justify-content-md-end">
+                            <button type="button" id="cancel-edit-item" class="btn btn-outline-secondary d-none">
+                                Cancel
+                            </button>
+                            <button type="button" id="add-item-to-table" class="btn btn-primary flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1">
+                                <i class="bx bx-plus"></i> <span id="add-item-btn-label">Add Item</span>
                             </button>
                         </div>
                     </div>
@@ -253,14 +286,14 @@
                     <table class="table table-hover qt-items-table align-middle mb-0" id="added-items-table">
                         <thead>
                             <tr>
-                                <th style="width: 44px;">#</th>
+                                <th style="width: 40px;">#</th>
                                 <th style="min-width: 110px;">Images</th>
-                                <th style="min-width: 190px;">Item &amp; Size</th>
-                                <th class="text-end" style="width: 90px;">Qty</th>
-                                <th style="width: 70px;">Unit</th>
-                                <th class="text-end" style="width: 100px;">Rate (₹)</th>
-                                <th class="text-end" style="width: 110px;">Amount (₹)</th>
-                                <th class="text-center" style="width: 70px;">Action</th>
+                                <th style="min-width: 240px;">Design &amp; Specifications</th>
+                                <th class="text-end" style="width: 85px;">Qty</th>
+                                <th style="width: 65px;">Unit</th>
+                                <th class="text-end" style="width: 95px;">Rate (₹)</th>
+                                <th class="text-end" style="width: 105px;">Amount (₹)</th>
+                                <th class="text-center" style="width: 95px;">Action</th>
                             </tr>
                         </thead>
                         <tbody id="added-items-tbody">
@@ -289,15 +322,22 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <div class="fw-semibold text-dark">{{ $item['item_name'] ?? '' }}</div>
+                                        <div class="fw-semibold text-dark">{{ $item['design_name'] ?? $item['item_name'] ?? '' }}</div>
                                         @if(!empty($item['width']) || !empty($item['height']))
-                                            <small class="text-primary d-block">{{ $item['width'] ?? 0 }} mm × {{ $item['height'] ?? 0 }} mm</small>
+                                            <small class="text-primary d-block">Size: {{ $item['width'] ?? 0 }} mm × {{ $item['height'] ?? 0 }} mm</small>
                                         @endif
-                                        @if(!empty($item['description']))
-                                            <small class="text-muted">{{ $item['description'] }}</small>
-                                        @endif
-                                        <input type="hidden" name="items[{{ $idx }}][item_name]" value="{{ $item['item_name'] ?? '' }}">
-                                        <input type="hidden" name="items[{{ $idx }}][description]" value="{{ $item['description'] ?? '' }}">
+                                        <div class="small text-muted mt-1">
+                                            @foreach($specFields as $f)
+                                                @if(($f['key'] ?? '') !== 'size' && ($f['key'] ?? '') !== 'design_name' && !empty($item[$f['key']]))
+                                                    <span class="me-2"><strong>{{ $f['label'] }}:</strong> {{ $item[$f['key']] }}</span>
+                                                @endif
+                                            @endforeach
+                                        </div>
+                                        @foreach($specFields as $f)
+                                            @if(($f['key'] ?? '') !== 'size')
+                                                <input type="hidden" name="items[{{ $idx }}][{{ $f['key'] }}]" value="{{ $item[$f['key']] ?? '' }}">
+                                            @endif
+                                        @endforeach
                                         <input type="hidden" name="items[{{ $idx }}][width]" value="{{ $item['width'] ?? '' }}">
                                         <input type="hidden" name="items[{{ $idx }}][height]" value="{{ $item['height'] ?? '' }}">
                                         <input type="hidden" name="items[{{ $idx }}][quantity]" value="{{ $qty }}">
@@ -308,7 +348,10 @@
                                     <td>{{ $item['unit'] ?: 'Sq.Ft' }}</td>
                                     <td class="text-end">{{ number_format($rate, 2) }}</td>
                                     <td class="text-end fw-bold text-primary">{{ number_format($amt, 2) }}</td>
-                                    <td class="text-center">
+                                    <td class="text-center text-nowrap">
+                                        <button type="button" class="btn btn-sm btn-outline-primary border-0 edit-added-row" title="Edit">
+                                            <i class="bx bx-edit"></i>
+                                        </button>
                                         <button type="button" class="btn btn-sm btn-outline-danger border-0 remove-added-row" title="Remove">
                                             <i class="bx bx-trash"></i>
                                         </button>
@@ -394,8 +437,7 @@
 @section('script')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const entryName = document.getElementById('entry-item-name');
-    const entryDesc = document.getElementById('entry-description');
+    const entryDesignName = document.getElementById('entry-design_name');
     const entryWidth = document.getElementById('entry-width');
     const entryHeight = document.getElementById('entry-height');
     const entryQty = document.getElementById('entry-quantity');
@@ -404,7 +446,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const entryAmount = document.getElementById('entry-amount');
     const entryImages = document.getElementById('entry-images');
     const entryPreview = document.getElementById('entry-images-preview');
+    const specInputs = document.querySelectorAll('.entry-spec-input');
     const addBtn = document.getElementById('add-item-to-table');
+    const addBtnLabel = document.getElementById('add-item-btn-label');
+    const cancelEditBtn = document.getElementById('cancel-edit-item');
+    const entryBox = document.getElementById('item-entry-box');
 
     const tbody = document.getElementById('added-items-tbody');
     const discountRadios = document.querySelectorAll('.apply-discount-radio');
@@ -414,6 +460,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     let nextIndex = tbody.querySelectorAll('tr.added-item-row').length;
     let entryPreviewDataUrls = [];
+    let editingRow = null;
+    let editingExistingImages = [];
+    let editingAttachedFiles = [];
 
     function formatInr(num) {
         return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -479,35 +528,75 @@ document.addEventListener('DOMContentLoaded', function () {
     entryQty.addEventListener('input', updateEntryCalc);
     entryRate.addEventListener('input', updateEntryCalc);
 
-    entryImages.addEventListener('change', function () {
+    function renderEntryPreviews() {
         entryPreview.innerHTML = '';
+        editingExistingImages.forEach(function (img, idx) {
+            const wrap = document.createElement('span');
+            wrap.className = 'qt-thumb-wrap';
+            wrap.innerHTML = `<img src="${escapeHtml(img.url)}" alt="Existing"><button type="button" class="btn btn-danger btn-sm p-0 position-absolute top-0 end-0 remove-entry-existing" data-idx="${idx}" style="width:18px;height:18px;line-height:1;font-size:11px;">&times;</button>`;
+            entryPreview.appendChild(wrap);
+        });
+        entryPreviewDataUrls.filter(Boolean).forEach(function (src) {
+            const wrap = document.createElement('span');
+            wrap.className = 'qt-thumb-wrap';
+            wrap.innerHTML = `<img src="${src}" alt="Preview">`;
+            entryPreview.appendChild(wrap);
+        });
+    }
+
+    function resetEntryForm() {
+        specInputs.forEach(function (inp) { inp.value = ''; });
+        entryWidth.value = '';
+        entryHeight.value = '';
+        entryQty.value = '1';
+        entryRate.value = '0';
+        entryAmount.value = '0.00';
+        entryImages.value = '';
         entryPreviewDataUrls = [];
-        const files = Array.from(entryImages.files || []);
-        files.forEach(function (file, i) {
+        editingExistingImages = [];
+        editingAttachedFiles = [];
+        editingRow = null;
+        if (addBtnLabel) addBtnLabel.textContent = 'Add Item';
+        if (cancelEditBtn) cancelEditBtn.classList.add('d-none');
+        renderEntryPreviews();
+    }
+
+    entryImages.addEventListener('change', function () {
+        entryPreviewDataUrls = [];
+        editingAttachedFiles = Array.from(entryImages.files || []);
+        if (editingAttachedFiles.length === 0) {
+            renderEntryPreviews();
+            return;
+        }
+        editingAttachedFiles.forEach(function (file, i) {
             if (!file.type.startsWith('image/')) return;
             const reader = new FileReader();
             reader.onload = function (ev) {
                 entryPreviewDataUrls[i] = ev.target.result;
-                const wrap = document.createElement('span');
-                wrap.className = 'qt-thumb-wrap';
-                wrap.innerHTML = `<img src="${ev.target.result}" alt="Preview">`;
-                entryPreview.appendChild(wrap);
+                renderEntryPreviews();
             };
             reader.readAsDataURL(file);
         });
     });
 
+    entryPreview.addEventListener('click', function (e) {
+        const btn = e.target.closest('.remove-entry-existing');
+        if (!btn) return;
+        const removeIdx = parseInt(btn.dataset.idx, 10);
+        editingExistingImages.splice(removeIdx, 1);
+        renderEntryPreviews();
+    });
+
     function addEntryToTable(showAlertIfEmpty) {
-        const name = entryName.value.trim();
-        if (!name) {
-            if (showAlertIfEmpty) {
-                entryName.focus();
-                if (typeof setFlesh === 'function') setFlesh('error', 'Please enter Item Name');
+        const designName = entryDesignName ? entryDesignName.value.trim() : '';
+        if (!designName) {
+            if (showAlertIfEmpty && entryDesignName) {
+                entryDesignName.focus();
+                if (typeof setFlesh === 'function') setFlesh('error', 'Please enter Design Name');
             }
             return false;
         }
 
-        const desc = entryDesc.value.trim();
         const width = entryWidth.value.trim();
         const height = entryHeight.value.trim();
         const qty = parseFloat(entryQty.value) || 0;
@@ -520,31 +609,50 @@ document.addEventListener('DOMContentLoaded', function () {
         const rate = parseFloat(entryRate.value) || 0;
         const amt = Math.round(qty * rate * 100) / 100;
 
-        const idx = nextIndex++;
-        const tr = document.createElement('tr');
+        const isUpdating = editingRow !== null;
+        const idx = isUpdating ? (parseInt(editingRow.dataset.index, 10) || nextIndex++) : nextIndex++;
+        const tr = isUpdating ? editingRow : document.createElement('tr');
         tr.className = 'added-item-row';
         tr.dataset.amount = amt.toFixed(2);
+        tr.dataset.index = idx;
 
-        const thumbsHtml = entryPreviewDataUrls.length > 0
-            ? entryPreviewDataUrls.filter(Boolean).map(src => `<span class="qt-thumb-wrap"><img src="${src}" alt="Product"></span>`).join('')
-            : '<span class="text-muted small">—</span>';
+        let thumbsHtml = '';
+        let existingInputsHtml = '';
+        editingExistingImages.forEach(function (img) {
+            thumbsHtml += `<span class="qt-thumb-wrap"><img src="${escapeHtml(img.url)}" alt="Product"></span>`;
+            existingInputsHtml += `<input type="hidden" name="items[${idx}][existing_images][]" value="${escapeHtml(img.path)}">`;
+        });
+        entryPreviewDataUrls.filter(Boolean).forEach(function (src) {
+            thumbsHtml += `<span class="qt-thumb-wrap"><img src="${src}" alt="Product"></span>`;
+        });
+        if (!thumbsHtml) {
+            thumbsHtml = '<span class="text-muted small">—</span>';
+        }
 
         const sizeHtml = (width || height)
-            ? `<small class="text-primary d-block">${escapeHtml(width || '0')} mm × ${escapeHtml(height || '0')} mm</small>`
+            ? `<small class="text-primary d-block">Size: ${escapeHtml(width || '0')} mm × ${escapeHtml(height || '0')} mm</small>`
             : '';
-        const descHtml = desc
-            ? `<small class="text-muted">${escapeHtml(desc)}</small>`
-            : '';
+
+        let specSummaryHtml = '';
+        let hiddenSpecsHtml = '';
+        specInputs.forEach(function (inp) {
+            const key = inp.dataset.key;
+            const label = inp.dataset.label;
+            const val = inp.value.trim();
+            hiddenSpecsHtml += `<input type="hidden" name="items[${idx}][${key}]" value="${escapeHtml(val)}">`;
+            if (val && key !== 'design_name') {
+                specSummaryHtml += `<span class="me-2"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(val)}</span>`;
+            }
+        });
 
         tr.innerHTML = `
             <td class="row-num fw-bold"></td>
-            <td><div class="d-flex flex-wrap gap-1">${thumbsHtml}</div></td>
+            <td><div class="d-flex flex-wrap gap-1">${thumbsHtml}</div>${existingInputsHtml}</td>
             <td>
-                <div class="fw-semibold text-dark">${escapeHtml(name)}</div>
+                <div class="fw-semibold text-dark">${escapeHtml(designName)}</div>
                 ${sizeHtml}
-                ${descHtml}
-                <input type="hidden" name="items[${idx}][item_name]" value="${escapeHtml(name)}">
-                <input type="hidden" name="items[${idx}][description]" value="${escapeHtml(desc)}">
+                <div class="small text-muted mt-1">${specSummaryHtml}</div>
+                ${hiddenSpecsHtml}
                 <input type="hidden" name="items[${idx}][width]" value="${escapeHtml(width)}">
                 <input type="hidden" name="items[${idx}][height]" value="${escapeHtml(height)}">
                 <input type="hidden" name="items[${idx}][quantity]" value="${qty}">
@@ -555,42 +663,39 @@ document.addEventListener('DOMContentLoaded', function () {
             <td>${escapeHtml(unit)}</td>
             <td class="text-end">${rate.toFixed(2)}</td>
             <td class="text-end fw-bold text-primary">${amt.toFixed(2)}</td>
-            <td class="text-center">
+            <td class="text-center text-nowrap">
+                <button type="button" class="btn btn-sm btn-outline-primary border-0 edit-added-row" title="Edit">
+                    <i class="bx bx-edit"></i>
+                </button>
                 <button type="button" class="btn btn-sm btn-outline-danger border-0 remove-added-row" title="Remove">
                     <i class="bx bx-trash"></i>
                 </button>
             </td>
         `;
 
-        // Attach uploaded files to a hidden file input inside this table row
-        if (entryImages.files && entryImages.files.length > 0) {
+        const filesToAttach = (entryImages.files && entryImages.files.length > 0)
+            ? Array.from(entryImages.files)
+            : editingAttachedFiles;
+
+        if (filesToAttach.length > 0) {
             const hiddenFileInput = document.createElement('input');
             hiddenFileInput.type = 'file';
             hiddenFileInput.name = `items[${idx}][images][]`;
             hiddenFileInput.multiple = true;
             hiddenFileInput.className = 'd-none';
             const dt = new DataTransfer();
-            Array.from(entryImages.files).forEach(f => dt.items.add(f));
+            filesToAttach.forEach(f => dt.items.add(f));
             hiddenFileInput.files = dt.files;
             tr.querySelector('td:nth-child(2)').appendChild(hiddenFileInput);
         }
 
-        tbody.appendChild(tr);
+        if (!isUpdating) {
+            tbody.appendChild(tr);
+        }
 
-        // Reset entry inputs for next item
-        entryName.value = '';
-        entryDesc.value = '';
-        entryWidth.value = '';
-        entryHeight.value = '';
-        entryQty.value = '1';
-        entryRate.value = '0';
-        entryAmount.value = '0.00';
-        entryImages.value = '';
-        entryPreview.innerHTML = '';
-        entryPreviewDataUrls = [];
-
+        resetEntryForm();
         recalcTotals();
-        entryName.focus();
+        if (entryDesignName) entryDesignName.focus();
         return true;
     }
 
@@ -598,21 +703,94 @@ document.addEventListener('DOMContentLoaded', function () {
         addEntryToTable(true);
     });
 
+    if (cancelEditBtn) {
+        cancelEditBtn.addEventListener('click', function () {
+            resetEntryForm();
+        });
+    }
+
     tbody.addEventListener('click', function (e) {
+        const editBtn = e.target.closest('.edit-added-row');
+        if (editBtn) {
+            const row = editBtn.closest('tr.added-item-row');
+            if (!row) return;
+
+            editingRow = row;
+            if (!row.dataset.index) {
+                const anyInput = row.querySelector('input[name^="items["]');
+                const m = anyInput ? anyInput.name.match(/items\[(\d+)\]/) : null;
+                row.dataset.index = m ? m[1] : (nextIndex++);
+            }
+
+            specInputs.forEach(function (inp) {
+                const hidden = row.querySelector(`input[name$="[${inp.dataset.key}]"]`);
+                inp.value = hidden ? hidden.value : '';
+            });
+
+            const wHidden = row.querySelector('input[name$="[width]"]');
+            const hHidden = row.querySelector('input[name$="[height]"]');
+            const qHidden = row.querySelector('input[name$="[quantity]"]');
+            const rHidden = row.querySelector('input[name$="[rate]"]');
+
+            entryWidth.value = wHidden ? wHidden.value : '';
+            entryHeight.value = hHidden ? hHidden.value : '';
+            entryQty.value = qHidden ? qHidden.value : '1';
+            entryRate.value = rHidden ? rHidden.value : '0';
+            updateEntryCalc();
+
+            // Load existing images & attached files for preview
+            editingExistingImages = [];
+            row.querySelectorAll('input[name$="[existing_images][]"]').forEach(function (inp) {
+                const imgEl = row.querySelector(`img[src*="${inp.value}"]`);
+                editingExistingImages.push({
+                    path: inp.value,
+                    url: imgEl ? imgEl.src : '/' + inp.value
+                });
+            });
+
+            const fileInput = row.querySelector('input[type="file"]');
+            editingAttachedFiles = (fileInput && fileInput.files) ? Array.from(fileInput.files) : [];
+            entryImages.value = '';
+            entryPreviewDataUrls = [];
+
+            if (editingAttachedFiles.length > 0) {
+                editingAttachedFiles.forEach(function (file, i) {
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        entryPreviewDataUrls[i] = ev.target.result;
+                        renderEntryPreviews();
+                    };
+                    reader.readAsDataURL(file);
+                });
+            } else {
+                renderEntryPreviews();
+            }
+
+            if (addBtnLabel) addBtnLabel.textContent = 'Update Item';
+            if (cancelEditBtn) cancelEditBtn.classList.remove('d-none');
+            if (entryBox) entryBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (entryDesignName) entryDesignName.focus();
+            return;
+        }
+
         const btn = e.target.closest('.remove-added-row');
         if (!btn) return;
-        btn.closest('tr.added-item-row').remove();
+        const row = btn.closest('tr.added-item-row');
+        if (editingRow === row) {
+            resetEntryForm();
+        }
+        row.remove();
         recalcTotals();
     });
 
     if (formEl) {
         formEl.addEventListener('submit', function (e) {
-            if (entryName.value.trim() !== '') {
+            if (entryDesignName && entryDesignName.value.trim() !== '') {
                 addEntryToTable(false);
             }
             if (tbody.querySelectorAll('tr.added-item-row').length === 0) {
                 e.preventDefault();
-                entryName.focus();
+                if (entryDesignName) entryDesignName.focus();
                 if (typeof setFlesh === 'function') setFlesh('error', 'Please add at least one item to the table');
             }
         });

@@ -421,12 +421,41 @@
                         @endif
                     </td>
                     <td>
-                        <div class="item-title">{{ $item->item_name }}</div>
+                        <div class="item-title">{{ $item->design_name ?? $item->item_name }}</div>
                         @if($item->width || $item->height)
                             <div>
                                 <span class="dim-badge">
                                     {{ rtrim(rtrim(number_format((float) ($item->width ?? 0), 2), '0'), '.') }} mm × {{ rtrim(rtrim(number_format((float) ($item->height ?? 0), 2), '0'), '.') }} mm
                                 </span>
+                            </div>
+                        @endif
+                        @php
+                            $specMap = [
+                                'Series' => $item->series,
+                                'Location' => $item->location,
+                                'Glazing' => $item->glazing,
+                                'Profile Color' => $item->profile_color,
+                                'Mesh Type' => $item->mesh_type,
+                                'Track' => $item->track,
+                                'Track RI' => $item->track_ri,
+                                'Sliding Sash' => $item->sliding_sash,
+                                'Sliding Sash RI' => $item->sliding_sash_ri,
+                                'Flyscreen Sash' => $item->flyscreen_sash,
+                                'AI Rail' => $item->ai_rail,
+                                'Accessories Type' => $item->accessories_type,
+                                'Handle Type' => $item->handle_type,
+                                'Handle Color' => $item->handle_color,
+                                'Roller' => $item->roller,
+                                'Outer' => $item->outer,
+                                'Outer AI' => $item->outer_ai,
+                            ];
+                            $filledSpecs = array_filter($specMap, fn ($v) => !is_null($v) && $v !== '');
+                        @endphp
+                        @if(!empty($filledSpecs))
+                            <div style="font-size: 8px; color: #334155; margin-top: 3px; line-height: 1.4;">
+                                @foreach($filledSpecs as $lbl => $val)
+                                    <span style="margin-right: 6px;"><strong>{{ $lbl }}:</strong> {{ $val }}</span>
+                                @endforeach
                             </div>
                         @endif
                         @if($item->description)
