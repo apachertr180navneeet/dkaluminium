@@ -219,10 +219,11 @@
             <div class="card-body pt-3">
                 <!-- Single Item Entry Box -->
                 <div class="qt-item-box" id="item-entry-box">
-                    <div class="row g-2 mb-3">
-                        @foreach($specFields as $field)
+                    <!-- Row 1: 4 columns (Series, Location, Design Name, Size) -->
+                    <div class="row g-2 mb-2">
+                        @foreach(array_slice($specFields, 0, 4) as $field)
                             @if(($field['type'] ?? 'text') === 'size')
-                                <div class="col-sm-6 col-md-4 col-lg-3">
+                                <div class="col-sm-6 col-lg-3">
                                     <label class="form-label">{{ $field['label'] }}</label>
                                     <div class="input-group input-group-sm">
                                         <input type="number" step="0.01" min="0" id="entry-width" class="form-control" placeholder="W">
@@ -231,7 +232,7 @@
                                     </div>
                                 </div>
                             @else
-                                <div class="col-sm-6 col-md-4 col-lg-3">
+                                <div class="col-sm-6 col-lg-3">
                                     <label class="form-label">{{ $field['label'] }}</label>
                                     <input
                                         type="text"
@@ -243,6 +244,23 @@
                                     >
                                 </div>
                             @endif
+                        @endforeach
+                    </div>
+
+                    <!-- Rows 2-4: 5 columns per row (remaining 15 fields) -->
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 g-2 mb-3">
+                        @foreach(array_slice($specFields, 4) as $field)
+                            <div class="col">
+                                <label class="form-label">{{ $field['label'] }}</label>
+                                <input
+                                    type="text"
+                                    id="entry-{{ $field['key'] }}"
+                                    class="form-control entry-spec-input"
+                                    data-key="{{ $field['key'] }}"
+                                    data-label="{{ str_replace(' *', '', $field['label']) }}"
+                                    placeholder="{{ $field['placeholder'] }}"
+                                >
+                            </div>
                         @endforeach
                     </div>
 
