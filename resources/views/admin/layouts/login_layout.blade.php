@@ -168,9 +168,14 @@
                 .auth-split-form-box {
                     background: rgba(255, 255, 255, 0.92);
                     backdrop-filter: blur(16px);
-                    padding: 2rem;
-                    border-radius: 24px;
+                    padding: 1.5rem 1.25rem;
+                    border-radius: 20px;
                     box-shadow: 0 20px 50px rgba(31, 41, 55, 0.08);
+                }
+            }
+            @media (max-width: 575.98px) {
+                .auth-split-right {
+                    padding: 1.25rem 0.9rem;
                 }
             }
         </style>

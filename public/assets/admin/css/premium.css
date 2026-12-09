@@ -531,16 +531,21 @@ body {
     }
 
     /* Custom cards & padding */
-    .custom-card, .card, .q-card {
+    .custom-card {
         padding: 1rem !important;
         border-radius: 12px !important;
         margin-bottom: 1rem !important;
     }
-    .q-card .card-body {
-        padding: 1rem !important;
+    .card, .q-card, .qt-card, .st-card {
+        padding: 0 !important;
+        border-radius: 14px !important;
+        margin-bottom: 1rem !important;
     }
-    .q-card .card-header {
-        padding: 0.85rem 1rem !important;
+    .card-body, .q-card .card-body, .qt-card .card-body, .st-card .card-body {
+        padding: 0.9rem 1rem !important;
+    }
+    .card-header, .q-card .card-header, .qt-card .card-header, .st-card .card-header {
+        padding: 0.85rem 1rem 0.5rem 1rem !important;
     }
 
     /* Form & Input Responsiveness */
@@ -558,6 +563,17 @@ body {
         font-size: 0.875rem !important;
         padding: 0.5rem 0.75rem !important;
         width: 100% !important;
+    }
+    .input-group > .form-control,
+    .input-group > .form-select {
+        width: 1% !important;
+        flex: 1 1 auto !important;
+    }
+    .ck-editor {
+        max-width: 100% !important;
+    }
+    .ck-toolbar__items {
+        flex-wrap: wrap !important;
     }
 
     /* Select2 container responsive fix */
@@ -605,6 +621,9 @@ body {
         font-size: 0.825rem !important;
         white-space: nowrap;
     }
+    .qt-items-table td {
+        white-space: normal !important;
+    }
 
     .table input.form-control,
     .table select.form-select {
@@ -633,8 +652,20 @@ body {
 }
 
 @media (max-width: 575.98px) {
-    body {
+    html, body {
         font-size: 0.875rem;
+        overflow-x: hidden;
+    }
+    .layout-page, .content-wrapper, .container-fluid {
+        min-width: 0;
+        max-width: 100%;
+    }
+    .container-p-y {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
+    .qt-item-box {
+        padding: 0.85rem !important;
     }
 
     /* Modal responsiveness */
