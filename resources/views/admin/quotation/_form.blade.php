@@ -1,6 +1,7 @@
 @php
     $isEdit = isset($quotation);
     $discountPercent = (float) ($companyDiscountPercent ?? \App\Models\CompanySetting::value('discount_amount') ?? 0);
+    $gstPercent = (float) ($companyGstPercent ?? \App\Models\CompanySetting::value('gst_percentage') ?? 0);
     $applyDiscount = old('apply_discount', ($isEdit && (float) $quotation->discount_amount > 0) ? '1' : '0');
     $existingItems = old('items', $isEdit ? $quotation->items->toArray() : []);
 
@@ -46,6 +47,21 @@
     }
     .qt-card:hover {
         transform: none !important;
+    }
+    .qt-compact-card .card-header {
+        padding: 0.85rem 1.25rem 0.45rem 1.25rem !important;
+    }
+    .qt-compact-card .card-body {
+        padding: 0.65rem 1.25rem 0.9rem 1.25rem !important;
+    }
+    .qt-compact-card .form-control,
+    .qt-compact-card .form-select {
+        padding: 0.45rem 0.75rem !important;
+        font-size: 0.875rem;
+    }
+    .qt-compact-card .form-label {
+        margin-bottom: 0.2rem !important;
+        font-size: 0.72rem;
     }
     .qt-item-box {
         background: #f8fafc;
@@ -138,35 +154,23 @@
 <div class="row g-4">
     <!-- Top 2 Columns: Quotation Details & Customer Information -->
     <div class="col-lg-6">
-        <div class="card qt-card h-100">
-            <div class="card-header d-flex align-items-center gap-2 pb-2">
+        <div class="card qt-card qt-compact-card h-100">
+            <div class="card-header d-flex align-items-center gap-2">
                 <span class="qt-section-icon"><i class="bx bx-file"></i></span>
                 <div>
                     <h6 class="mb-0 fw-bold">Quotation Details</h6>
                     <small class="text-muted fw-normal">Reference number, dates, and status</small>
                 </div>
             </div>
-            <div class="card-body pt-3">
-                <div class="row g-3">
+            <div class="card-body">
+                <div class="row g-2">
                     <div class="col-sm-6">
-                        <label class="form-label small fw-semibold text-muted text-uppercase">Quotation # <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold text-muted text-uppercase">Quotation # <span class="text-danger">*</span></label>
                         <input type="text" name="quotation_number" class="form-control fw-semibold" value="{{ old('quotation_number', $isEdit ? $quotation->quotation_number : $nextNumber) }}" required>
                     </div>
                     <div class="col-sm-6">
-                        <label class="form-label small fw-semibold text-muted text-uppercase">Date <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold text-muted text-uppercase">Date <span class="text-danger">*</span></label>
                         <input type="date" name="quotation_date" class="form-control" value="{{ old('quotation_date', $isEdit ? $quotation->quotation_date?->format('Y-m-d') : date('Y-m-d')) }}" required>
-                    </div>
-                    <div class="col-sm-6">
-                        <label class="form-label small fw-semibold text-muted text-uppercase">Valid Until</label>
-                        <input type="date" name="valid_until" class="form-control" value="{{ old('valid_until', $isEdit ? $quotation->valid_until?->format('Y-m-d') : '') }}">
-                    </div>
-                    <div class="col-sm-6">
-                        <label class="form-label small fw-semibold text-muted text-uppercase">Status</label>
-                        <select name="status" class="form-select" style="border-radius: 12px; padding: 0.72rem 1rem;">
-                            @foreach(['draft', 'sent', 'approved', 'rejected', 'expired'] as $st)
-                                <option value="{{ $st }}" @selected(old('status', $isEdit ? $quotation->status : 'draft') === $st)>{{ ucfirst($st) }}</option>
-                            @endforeach
-                        </select>
                     </div>
                 </div>
             </div>
@@ -174,31 +178,31 @@
     </div>
 
     <div class="col-lg-6">
-        <div class="card qt-card h-100">
-            <div class="card-header d-flex align-items-center gap-2 pb-2">
+        <div class="card qt-card qt-compact-card h-100">
+            <div class="card-header d-flex align-items-center gap-2">
                 <span class="qt-section-icon"><i class="bx bx-user"></i></span>
                 <div>
                     <h6 class="mb-0 fw-bold">Customer Information</h6>
                     <small class="text-muted fw-normal">Client contact and site address</small>
                 </div>
             </div>
-            <div class="card-body pt-3">
-                <div class="row g-3">
+            <div class="card-body">
+                <div class="row g-2">
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold text-muted text-uppercase">Customer Name <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold text-muted text-uppercase">Customer Name <span class="text-danger">*</span></label>
                         <input type="text" name="customer_name" class="form-control" placeholder="e.g. Rajesh Sharma" value="{{ old('customer_name', $isEdit ? $quotation->customer_name : '') }}" required>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold text-muted text-uppercase">Phone Number</label>
+                        <label class="form-label fw-semibold text-muted text-uppercase">Phone Number</label>
                         <input type="text" name="customer_phone" class="form-control" placeholder="+91 98765 43210" value="{{ old('customer_phone', $isEdit ? $quotation->customer_phone : '') }}">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold text-muted text-uppercase">Email Address</label>
+                        <label class="form-label fw-semibold text-muted text-uppercase">Email Address</label>
                         <input type="email" name="customer_email" class="form-control" placeholder="client@example.com" value="{{ old('customer_email', $isEdit ? $quotation->customer_email : '') }}">
                     </div>
                     <div class="col-12">
-                        <label class="form-label small fw-semibold text-muted text-uppercase">Site / Billing Address</label>
-                        <textarea name="customer_address" rows="2" class="form-control" placeholder="Street, city, state, PIN...">{{ old('customer_address', $isEdit ? $quotation->customer_address : '') }}</textarea>
+                        <label class="form-label fw-semibold text-muted text-uppercase">Site / Billing Address</label>
+                        <textarea name="customer_address" rows="1" class="form-control" placeholder="Street, city, state, PIN...">{{ old('customer_address', $isEdit ? $quotation->customer_address : '') }}</textarea>
                     </div>
                 </div>
             </div>
@@ -412,8 +416,10 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold text-muted text-uppercase mb-1">Tax / GST (₹)</label>
-                            <input type="number" step="0.01" min="0" name="tax_amount" id="tax-input" class="form-control" value="{{ old('tax_amount', $isEdit ? $quotation->tax_amount : 0) }}">
+                            <label class="form-label small fw-semibold text-muted text-uppercase mb-1">
+                                Tax / GST ({{ rtrim(rtrim(number_format($gstPercent, 2), '0'), '.') }}% from Settings)
+                            </label>
+                            <input type="number" step="0.01" min="0" name="tax_amount" id="tax-input" class="form-control bg-light fw-semibold" value="{{ old('tax_amount', $isEdit ? $quotation->tax_amount : 0) }}" readonly>
                         </div>
 
                         <div class="qt-total-box d-flex justify-content-between align-items-center mb-4">
@@ -458,6 +464,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const tbody = document.getElementById('added-items-tbody');
     const discountRadios = document.querySelectorAll('.apply-discount-radio');
     const discountPercent = {{ $discountPercent }};
+    const gstPercent = {{ $gstPercent }};
     const taxInput = document.getElementById('tax-input');
     const formEl = tbody.closest('form');
 
@@ -518,8 +525,12 @@ document.addEventListener('DOMContentLoaded', function () {
         const discount = applyDiscount && discountPercent > 0
             ? Math.round(((subtotal * discountPercent) / 100) * 100) / 100
             : 0;
-        const tax = parseFloat(taxInput.value) || 0;
-        const total = Math.max(0, subtotal - discount + tax);
+        const taxable = Math.max(0, subtotal - discount);
+        const tax = gstPercent > 0
+            ? Math.round(((taxable * gstPercent) / 100) * 100) / 100
+            : 0;
+        taxInput.value = tax.toFixed(2);
+        const total = Math.max(0, taxable + tax);
 
         document.getElementById('summary-subtotal').textContent = formatInr(subtotal);
         document.getElementById('summary-discount').textContent = '- ' + formatInr(discount);

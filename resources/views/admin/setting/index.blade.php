@@ -106,10 +106,15 @@
                         <textarea id="terms_conditions" name="terms_conditions" class="custom-input no-icon @error('terms_conditions') is-invalid @enderror" rows="6">{{ old('terms_conditions', $setting->terms_conditions ?? '') }}</textarea>
                         @error('terms_conditions') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
-                    <div class="col-md-12">
-                        <label class="form-label table-dark-text">Signature</label>
-                        <textarea name="signature" class="custom-input no-icon @error('signature') is-invalid @enderror" rows="3">{{ old('signature', $setting->signature ?? '') }}</textarea>
+                    <div class="col-md-6">
+                        <label class="form-label table-dark-text">Signature Image</label>
+                        <input type="file" name="signature" class="custom-input no-icon @error('signature') is-invalid @enderror" accept="image/*" onchange="if(this.files[0]){document.getElementById('signaturePreview').src = window.URL.createObjectURL(this.files[0]); document.getElementById('signaturePreview').style.display = 'block';}">
                         @error('signature') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        @if(!empty($setting->signature) && is_file(public_path($setting->signature)))
+                            <img src="{{ asset($setting->signature) }}" class="logo-preview mt-2" id="signaturePreview" style="border-radius: 8px; max-height: 70px; background: #fff; padding: 4px; border: 1px solid #e2e8f0;">
+                        @else
+                            <img src="" class="logo-preview mt-2" id="signaturePreview" style="display:none; border-radius: 8px; max-height: 70px; background: #fff; padding: 4px; border: 1px solid #e2e8f0;">
+                        @endif
                     </div>
                 </div>
                 <div class="pt-4 mt-3 border-top">
@@ -122,6 +127,11 @@
 @endsection
 
 @section('script')
+<style>
+    .ck-editor__editable_inline {
+        min-height: 280px !important;
+    }
+</style>
 <script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {

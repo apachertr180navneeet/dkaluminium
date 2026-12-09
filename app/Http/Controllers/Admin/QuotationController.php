@@ -40,7 +40,8 @@ class QuotationController extends Controller
     {
         $nextNumber = $this->generateQuotationNumber();
         $companyDiscountPercent = (float) (CompanySetting::value('discount_amount') ?? 0);
-        return view('admin.quotation.create', compact('nextNumber', 'companyDiscountPercent'));
+        $companyGstPercent = (float) (CompanySetting::value('gst_percentage') ?? 0);
+        return view('admin.quotation.create', compact('nextNumber', 'companyDiscountPercent', 'companyGstPercent'));
     }
 
     public function store(Request $request)
@@ -50,7 +51,7 @@ class QuotationController extends Controller
         $quotation = DB::transaction(function () use ($request, $validated) {
             [$itemsData, $subtotal] = $this->prepareItems($validated['items']);
             $discount = $this->resolveDiscountAmount($subtotal, $validated['apply_discount'] ?? '0');
-            $tax = (float) ($validated['tax_amount'] ?? 0);
+            $tax = $this->resolveTaxAmount(max(0, $subtotal - $discount));
             $total = max(0, round($subtotal - $discount + $tax, 2));
 
             $quotation = Quotation::create([
@@ -90,7 +91,8 @@ class QuotationController extends Controller
     {
         $quotation = Quotation::with('items.images')->findOrFail($id);
         $companyDiscountPercent = (float) (CompanySetting::value('discount_amount') ?? 0);
-        return view('admin.quotation.edit', compact('quotation', 'companyDiscountPercent'));
+        $companyGstPercent = (float) (CompanySetting::value('gst_percentage') ?? 0);
+        return view('admin.quotation.edit', compact('quotation', 'companyDiscountPercent', 'companyGstPercent'));
     }
 
     public function update(Request $request, $id)
@@ -101,7 +103,7 @@ class QuotationController extends Controller
         DB::transaction(function () use ($request, $quotation, $validated) {
             [$itemsData, $subtotal] = $this->prepareItems($validated['items']);
             $discount = $this->resolveDiscountAmount($subtotal, $validated['apply_discount'] ?? '0');
-            $tax = (float) ($validated['tax_amount'] ?? 0);
+            $tax = $this->resolveTaxAmount(max(0, $subtotal - $discount));
             $total = max(0, round($subtotal - $discount + $tax, 2));
 
             $quotation->update([
@@ -355,6 +357,16 @@ class QuotationController extends Controller
         }
 
         return round(($subtotal * $percent) / 100, 2);
+    }
+
+    private function resolveTaxAmount(float $taxableSubtotal): float
+    {
+        $gstPercent = (float) (CompanySetting::value('gst_percentage') ?? 0);
+        if ($gstPercent <= 0 || $taxableSubtotal <= 0) {
+            return 0.0;
+        }
+
+        return round(($taxableSubtotal * $gstPercent) / 100, 2);
     }
 
     private function generateQuotationNumber(): string

@@ -37,7 +37,7 @@ class CompanySettingController extends Controller
                 'pan_number' => 'nullable|string|max:50',
                 'discount_amount' => 'nullable|numeric|min:0|max:100',
                 'terms_conditions' => 'nullable|string',
-                'signature' => 'nullable|string',
+                'signature' => 'nullable|image|mimes:jpeg,jpg,png,gif,webp,svg|max:4096',
                 'logo' => 'nullable|image|mimes:jpeg,jpg,png,gif,webp,svg|max:4096',
                 'jg_logo' => 'nullable|image|mimes:jpeg,jpg,png,gif,webp,svg|max:4096',
             ]);
@@ -64,6 +64,20 @@ class CompanySettingController extends Controller
                 }
                 $file->move($path, $filename);
                 $data['jg_logo'] = $folder . $filename;
+            }
+
+            if ($request->hasFile('signature')) {
+                $file = $request->file('signature');
+                $filename = 'sig_' . time() . '_' . \Illuminate\Support\Str::random(20) . '.' . $file->getClientOriginalExtension();
+                $folder = 'uploads/company/';
+                $path = public_path($folder);
+                if (!File::exists($path)) {
+                    File::makeDirectory($path, $mode = 0755, true, true);
+                }
+                $file->move($path, $filename);
+                $data['signature'] = $folder . $filename;
+            } else {
+                unset($data['signature']);
             }
 
             $setting = CompanySetting::first();

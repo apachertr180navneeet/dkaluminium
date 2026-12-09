@@ -531,8 +531,8 @@
         <table class="sig-table">
             <tr>
                 <td>
-                    @if(!empty($company->signature) && file_exists(public_path($company->signature)))
-                        <img src="{{ public_path($company->signature) }}" alt="Signature" style="max-height: 40px; margin-bottom: 3px;"><br>
+                    @if(!empty($company->signature) && is_file(public_path($company->signature)))
+                        <img src="{{ public_path($company->signature) }}" alt="Signature" style="max-height: 48px; max-width: 160px; margin-bottom: 4px;"><br>
                     @endif
                     <div class="sig-line">For {{ $companyName }}<br><span class="muted" style="font-weight: normal;">Authorized Signatory</span></div>
                 </td>
