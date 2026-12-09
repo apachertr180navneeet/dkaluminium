@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 @section('content')
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<div class="container-fluid flex-grow-1 py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
         <div>
             <h4 class="fw-bold mb-0">Edit Quotation — {{ $quotation->quotation_number }}</h4>
         </div>

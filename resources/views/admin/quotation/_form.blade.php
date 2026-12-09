@@ -67,8 +67,8 @@
         background: #f8fafc;
         border: 1px solid #e2e8f0;
         border-radius: 16px;
-        padding: 1.15rem;
-        margin-bottom: 1.25rem;
+        padding: 0.9rem 1rem;
+        margin-bottom: 0.9rem;
     }
     .qt-item-box .form-control {
         padding: 0.5rem 0.75rem !important;
@@ -151,7 +151,7 @@
     </div>
 @endif
 
-<div class="row g-4">
+<div class="row g-3">
     <!-- Top 2 Columns: Quotation Details & Customer Information -->
     <div class="col-lg-6">
         <div class="card qt-card qt-compact-card h-100">
@@ -210,13 +210,13 @@
     <!-- Full Width: Line Items Entry + Table -->
     <div class="col-12">
         <div class="card qt-card">
-            <div class="card-header d-flex align-items-center gap-2 pb-2">
+            <div class="card-header d-flex align-items-center gap-2 pb-1">
                 <span class="qt-section-icon"><i class="bx bx-list-ul"></i></span>
                 <div>
                     <h6 class="mb-0 fw-bold">Line Items &amp; Specifications</h6>
                 </div>
             </div>
-            <div class="card-body pt-3">
+            <div class="card-body pt-2">
                 <!-- Single Item Entry Box -->
                 <div class="qt-item-box" id="item-entry-box">
                     <!-- Row 1: 4 columns (Series, Location, Design Name, Size) -->
@@ -247,8 +247,8 @@
                         @endforeach
                     </div>
 
-                    <!-- Rows 2-4: 5 columns per row (remaining 15 fields) -->
-                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 g-2 mb-3">
+                    <!-- Remaining 15 fields: 6 columns per row on desktop -->
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-6 g-2 mb-3">
                         @foreach(array_slice($specFields, 4) as $field)
                             <div class="col">
                                 <label class="form-label">{{ $field['label'] }}</label>
