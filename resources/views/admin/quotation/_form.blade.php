@@ -128,6 +128,12 @@
         height: 100%;
         object-fit: cover;
     }
+    @media (min-width: 992px) {
+        .qt-images-col {
+            flex: 0 0 auto !important;
+            width: 50% !important;
+        }
+    }
     .apply-discount-radio {
         cursor: pointer;
     }
@@ -210,10 +216,20 @@
     <!-- Full Width: Line Items Entry + Table -->
     <div class="col-12">
         <div class="card qt-card">
-            <div class="card-header d-flex align-items-center gap-2 pb-1">
-                <span class="qt-section-icon"><i class="bx bx-list-ul"></i></span>
-                <div>
-                    <h6 class="mb-0 fw-bold">Line Items &amp; Specifications</h6>
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 pb-1">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="qt-section-icon"><i class="bx bx-list-ul"></i></span>
+                    <div>
+                        <h6 class="mb-0 fw-bold">Line Items &amp; Specifications</h6>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" id="cancel-edit-item" class="btn btn-sm btn-outline-secondary d-none">
+                        Cancel
+                    </button>
+                    <button type="button" id="add-item-to-table" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1">
+                        <i class="bx bx-plus"></i> <span id="add-item-btn-label">Add Item</span>
+                    </button>
                 </div>
             </div>
             <div class="card-body pt-2">
@@ -247,8 +263,8 @@
                         @endforeach
                     </div>
 
-                    <!-- Remaining 15 fields: 6 columns per row on desktop -->
-                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-6 g-2 mb-3">
+                    <!-- Remaining 15 fields + Product Images right after Outer AI -->
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-6 g-2 mb-3 align-items-start">
                         @foreach(array_slice($specFields, 4) as $field)
                             <div class="col">
                                 <label class="form-label">{{ $field['label'] }}</label>
@@ -262,6 +278,11 @@
                                 >
                             </div>
                         @endforeach
+                        <div class="col-12 qt-images-col">
+                            <label class="form-label">Product Images (Multiple)</label>
+                            <input type="file" id="entry-images" class="form-control" multiple accept="image/*">
+                            <div class="d-flex flex-wrap gap-2 mt-2" id="entry-images-preview"></div>
+                        </div>
                     </div>
 
                     <div class="row g-2 pt-2 border-top align-items-end">
@@ -280,22 +301,6 @@
                         <div class="col-6 col-sm-3">
                             <label class="form-label">Amount (₹)</label>
                             <input type="text" id="entry-amount" class="form-control bg-light fw-bold text-primary" value="0.00" readonly>
-                        </div>
-                    </div>
-
-                    <div class="row g-2 mt-3 pt-2 border-top align-items-end">
-                        <div class="col-md-8">
-                            <label class="form-label">Product Images (Multiple)</label>
-                            <input type="file" id="entry-images" class="form-control" multiple accept="image/*">
-                            <div class="d-flex flex-wrap gap-2 mt-2" id="entry-images-preview"></div>
-                        </div>
-                        <div class="col-md-4 text-md-end d-flex gap-2 justify-content-md-end">
-                            <button type="button" id="cancel-edit-item" class="btn btn-outline-secondary d-none">
-                                Cancel
-                            </button>
-                            <button type="button" id="add-item-to-table" class="btn btn-primary flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1">
-                                <i class="bx bx-plus"></i> <span id="add-item-btn-label">Add Item</span>
-                            </button>
                         </div>
                     </div>
                 </div>
